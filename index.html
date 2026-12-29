@@ -778,6 +778,34 @@
   .game-btn .btn-sub { font-size: 13px; }
   .status-led.warn { background: #ffb454; box-shadow: 0 0 8px #ffb454; }
   .cam-pill-status.warn { color: #ffb454; }
+
+  /* Layout by screen height: nothing in the lower panel may be cut off */
+  .gesture-label { display: none; }
+  .lower-half { flex: 0 0 29%; }
+  .stats-capsule { display: flex; flex-direction: column; justify-content: flex-start; gap: 0.5vh; padding: 0.8vh 4px; }
+  .stats-capsule > * { flex: 0 0 auto; min-height: 0; margin: 0; }
+  .stats-capsule .stat-label { font-size: clamp(9px, 1.55vh, 13px); line-height: 1.15; }
+  .stats-capsule .stat-value { font-size: clamp(12px, 2.2vh, 20px); line-height: 1.15; }
+  .stats-capsule .next-wrap { flex: 1 1 0; width: 100%; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+  .next-wrap canvas { flex: 1 1 0; min-height: 0; width: 100%; max-width: 72px; }
+  .cam-pill-status { flex: 0 0 auto; font-size: clamp(10px, 1.6vh, 13px); line-height: 1.2; }
+  .cam-screen { flex: 1 1 0; }
+  .gesture-strip { flex: 0 0 clamp(30px, 6.5vh, 58px); min-height: 0; }
+  .gesture-card { justify-content: center; min-height: 0; height: 100%; }
+  .gesture-icon-svg { height: 90%; max-height: 46px; width: auto; }
+  @media (max-height: 760px) {
+    .top-bezel { min-height: 40px; }
+    .mini-btn { min-height: 32px; }
+    .overlay-sub, .overlay-hint { font-size: 12px; }
+  }
+  @media (max-height: 700px) {
+    .setup-card { height: 96%; gap: 5px; padding: 8px 10px; }
+    .setup h2 { font-size: 15px; }
+    .setup-icon { min-height: 44px; }
+    .setup-icon .hand-ico, .swap { width: 44px; height: 44px; }
+    .setup-text { font-size: 13px; }
+    .setup-actions .game-btn { padding: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -961,7 +989,7 @@
         <div id="scoreDisplay" class="stat-value score">0</div>
       </div>
       <div class="next-wrap">
-        <div class="stat-label" data-en="Next block">Next block</div>
+        <div class="stat-label" data-en="Next">Next</div>
         <canvas id="nextCanvas"></canvas>
       </div>
     </div>
@@ -1073,7 +1101,7 @@
  "Level": "Уровень",
  "Score": "Счёт",
  "Time": "Время",
- "Next block": "Дальше",
+ "Next": "Дальше",
  "move": "ход",
  "rotate": "поворот",
  "Play with camera": "Играть с камерой",
