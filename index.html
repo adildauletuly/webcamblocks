@@ -1672,8 +1672,6 @@
     [0.68, 0.67],[0.75, 0.54],[0.81, 0.42],[0.87, 0.31]
   ];
 
-  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
 
   let handLandmarker = null;
   let visionLib = null;
@@ -1687,10 +1685,17 @@
   let lastHandSeenTime = 0;
   let handReturnSince = 0;
 
+  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+
   // Coordinate-grid control constants (mirrored hand coords 0..1 around center 0.5, 0.5)
   const GRID_GAIN = 1.65;
+  // Hand travel from the frame center, as a share of the frame (0.5 = the edge).
+  // DEAD_* is where movement starts: smaller = less hand travel.
+  // FULL_X is where horizontal auto-repeat reaches top speed.
   const DEAD_X = 0.085;
-  const DEAD_Y = 0.085;
+  const DEAD_Y = IS_MOBILE ? 0.075 : 0.085;
+  const FULL_X = IS_MOBILE ? 0.19 : 0.245;
 
   // Gesture state machine
   let currentGesture = 'none'; // 'none' | 'fist' | 'open_palm'
@@ -1852,7 +1857,7 @@
     if (gameState === 'playing' && currentGesture === 'fist') {
       // Horizontal: continuous auto-repeat right/left when outside center deadzone
       if (zx !== 0) {
-        const excess = Math.min(1, (Math.abs(dx) - DEAD_X) / 0.16);
+        const excess = Math.min(1, (Math.abs(dx) - DEAD_X) / (FULL_X - DEAD_X));
         const repeatMs = 260 - excess * 150; // 260ms just past border -> 110ms further out
         if ((now - lastMoveMs) >= repeatMs) {
           moveHorizontal(zx);
@@ -2170,7 +2175,7 @@
       },
       runningMode: 'VIDEO',
       numHands: 1,
-      minHandDetectionConfidence: 0.55,
+      minHandDetectionConfidence: IS_MOBILE ? 0.4 : 0.55,
       minHandPresenceConfidence: 0.5,
       minTrackingConfidence: 0.5
     });
@@ -2193,11 +2198,23 @@
 
   async function openCamera() {
     camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      video: IS_MOBILE
+        // 4:3 without browser cropping keeps the widest view of the sensor
+        ? { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 }, resizeMode: { ideal: 'none' } }
+        : { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false
     });
+    if (IS_MOBILE) await zoomOut(camStream.getVideoTracks()[0]);
     camVideo.srcObject = camStream;
     await camVideo.play();
+  }
+
+  // Use the minimum zoom where the browser exposes it
+  async function zoomOut(track) {
+    try {
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      if (caps.zoom) await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] });
+    } catch (e) { /* zoom is not supported */ }
   }
 
   // Keep the screen on: during gesture play nobody touches the phone
@@ -2261,7 +2278,11 @@
       stopCamera();
       setCamPill('CAM ERROR', 'err');
       updateBezel('CAM ERROR', 'warn');
-      const msg = err && err.name === 'NotAllowedError'
+      const msg = !/^https?:$/.test(location.protocol)
+        ? `The game is opened as a local file (${location.protocol}//). Phones block the camera this way. Open it from an https:// link.`
+        : !window.isSecureContext
+        ? 'This address is not secure. Phones allow the camera only on https:// links.'
+        : err && err.name === 'NotAllowedError'
         ? 'Camera access was denied. Please allow camera permission in your browser settings and try again.'
         : `Could not start the webcam or hand-tracking model (${err && err.name}: ${err && err.message}).`;
       setOverlay('cam_error', msg);
