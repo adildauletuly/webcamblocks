@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" translate="no">
+<html lang="ru" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
@@ -737,7 +737,11 @@
   .setup-bar { width: 100%; max-width: 420px; height: 8px; border-radius: 4px; background: #2b1f3d; overflow: hidden; }
   .setup-bar div { height: 100%; width: 0; background: var(--cyan-frame); }
   .setup-actions { display: flex; gap: 10px; width: 100%; max-width: 420px; }
-  .setup-actions .game-btn { font-size: 15px; padding: 12px; }
+  .setup-actions .game-btn { font-size: 15px; padding: 12px; flex-direction: row; gap: 8px; }
+
+  .hand-ico { width: 1.15em; height: 1.15em; vertical-align: middle; overflow: visible; }
+  .setup-lang { position: absolute; z-index: 1; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); height: 28px; }
+  .setup h2 { padding: 0 48px; }
 
   /* Compact phones tweak */
   @media (max-width: 390px) {
@@ -755,11 +759,12 @@
   <div class="top-bezel">
     <div class="bezel-status">
       <span id="statusLed" class="status-led"></span>
-      <span id="bezelText">READY V9</span>
+      <span id="bezelText" data-en="READY">READY</span>
     </div>
     <div class="bezel-actions">
-      <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)">⏸ Pause</button>
-      <button id="muteBtn" class="mini-btn" type="button" title="Sound">🔊 SFX</button>
+      <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)" data-en="⏸ Pause">⏸ Pause</button>
+      <button id="muteBtn" class="mini-btn" type="button" title="Sound" data-en="🔊 SFX">🔊 SFX</button>
+      <button class="mini-btn lang-btn" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
     </div>
   </div>
 
@@ -830,12 +835,11 @@
         <div id="boardOverlay" class="board-overlay">
           <h2 id="overlayTitle" class="overlay-title accent">HANDYTRIS</h2>
           <p id="overlaySub" class="overlay-sub">
-            Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.
-          </p>
+            </p>
           <div id="overlayStats" class="overlay-stats" style="display:none;">
-            <div>Score<strong id="finalScore">0</strong></div>
-            <div>Level<strong id="finalLevel">1</strong></div>
-            <div>Time<strong id="finalTime">00:00</strong></div>
+            <div><span data-en="Score">Score</span><strong id="finalScore">0</strong></div>
+            <div><span data-en="Level">Level</span><strong id="finalLevel">1</strong></div>
+            <div><span data-en="Time">Time</span><strong id="finalTime">00:00</strong></div>
           </div>
           <div class="btn-stack">
             <button id="startCamBtn" class="game-btn primary" type="button">
@@ -844,9 +848,9 @@
                   <path d="M23 7l-7 5 7 5V7z"/>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
-                <span>Play with camera</span>
+                <span data-en="Play with camera">Play with camera</span>
               </span>
-              <span class="btn-sub">(allow camera)</span>
+              <span class="btn-sub" data-en="(allow camera)">(allow camera)</span>
             </button>
             <button id="restartBtn" class="game-btn secondary" type="button" style="display:none;">↻ Restart</button>
           </div>
@@ -919,22 +923,22 @@
     <!-- Stats capsule -->
     <div class="stats-capsule">
       <div class="stat-block">
-        <div class="stat-label">Time</div>
+        <div class="stat-label" data-en="Time">Time</div>
         <div id="timeDisplay" class="stat-value time">00:00</div>
       </div>
       <div class="stat-block">
-        <div class="stat-label">Score</div>
+        <div class="stat-label" data-en="Score">Score</div>
         <div id="scoreDisplay" class="stat-value score">0</div>
       </div>
       <div class="next-wrap">
-        <div class="stat-label">Next block</div>
+        <div class="stat-label" data-en="Next block">Next block</div>
         <canvas id="nextCanvas"></canvas>
       </div>
     </div>
 
     <!-- Large cyan webcam skeleton screen + move/rotate gesture legend -->
     <div class="webcam-module">
-      <div id="camStatusPill" class="cam-pill-status">CAM OFF</div>
+      <div id="camStatusPill" class="cam-pill-status" data-en="CAM OFF">CAM OFF</div>
       <div class="cam-screen">
         <video id="camVideo" playsinline muted autoplay></video>
         <canvas id="camCanvas"></canvas>
@@ -962,7 +966,7 @@
               <path d="M4.5 12.2C7.8 11.4 11.8 11.8 13.8 13.5" stroke="#2b1f3d" stroke-width="1.3" stroke-linecap="round" fill="none"/>
             </g>
           </svg>
-          <span class="gesture-label">move</span>
+          <span class="gesture-label" data-en="move">move</span>
         </div>
 
         <div class="gesture-divider"></div>
@@ -990,7 +994,7 @@
               <rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/>
             </g>
           </svg>
-          <span class="gesture-label">rotate</span>
+          <span class="gesture-label" data-en="rotate">rotate</span>
         </div>
       </div>
     </div>
@@ -1003,21 +1007,111 @@
 </main>
 
 <div id="setup" class="setup" hidden>
-  <h2>Camera calibration</h2>
+  <button class="mini-btn lang-btn setup-lang" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
+  <h2 data-en="Camera calibration">Camera calibration</h2>
   <div id="setupStep" class="setup-step"></div>
   <div id="setupIcon" class="setup-icon" aria-hidden="true"></div>
   <p id="setupText" class="setup-text" aria-live="polite"></p>
   <canvas id="setupCanvas"></canvas>
   <div class="setup-bar"><div id="setupFill"></div></div>
   <div class="setup-actions">
-    <button id="setupRedo" class="game-btn secondary" type="button">↻ Redo</button>
-    <button id="setupOk" class="game-btn primary" type="button">✋ OK</button>
+    <button id="setupRedo" class="game-btn secondary" type="button" data-en="↻ Redo">↻ Redo</button>
+    <button id="setupOk" class="game-btn secondary" type="button"><svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true" fill="#49e6dd"><path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/><rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/><rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/><rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/><rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/><rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/></svg> OK</button>
   </div>
 </div>
 
 <script>
 (() => {
   'use strict';
+
+  const RU = {
+ "READY": "ГОТОВО",
+ "CAM ACTIVE": "КАМЕРА",
+ "KEY MODE": "КЛАВИШИ",
+ "PAUSED": "ПАУЗА",
+ "HAND LOST": "НЕТ РУКИ",
+ "GAME OVER": "ИГРА ОКОНЧЕНА",
+ "LOADING CV": "ЗАГРУЗКА",
+ "CAM ERROR": "ОШИБКА",
+ "HAND LOCKED": "РУКА ВИДНА",
+ "SEARCHING...": "ПОИСК...",
+ "CALIBRATION": "НАСТРОЙКА",
+ "CAM OFF": "ВЫКЛ",
+ "NO CAM API": "НЕТ КАМЕРЫ",
+ "LOADING...": "ЗАГРУЗКА",
+ "SHOW HAND": "РУКУ!",
+ "NO HAND": "НЕТ РУКИ",
+ "CV ERROR": "ОШИБКА",
+ "SLOW": "МЕДЛЕННО",
+ "FAST DOWN": "ВНИЗ",
+ "MOVE LEFT": "ВЛЕВО",
+ "MOVE RIGHT": "ВПРАВО",
+ "CENTER": "ЦЕНТР",
+ "PALM · ROTATE": "ПОВОРОТ",
+ "HAND OK": "ЕСТЬ",
+ "▲ SLOW": "▲ ТИШЕ",
+ "▼ DOWN": "▼ ВНИЗ",
+ "⏸ Pause": "⏸ Пауза",
+ "▶ Play": "▶ Играть",
+ "🔊 SFX": "🔊 Звук",
+ "🔇 Mute": "🔇 Тихо",
+ "Level": "Уровень",
+ "Score": "Счёт",
+ "Time": "Время",
+ "Next block": "Дальше",
+ "move": "ход",
+ "rotate": "поворот",
+ "Play with camera": "Играть с камерой",
+ "(allow camera)": "(разрешите камеру)",
+ "▶ Resume": "▶ Продолжить",
+ "↻ Restart": "↻ Заново",
+ "↻ Play again": "↻ Ещё раз",
+ "(camera)": "(камера)",
+ "↻ Retry camera": "↻ Повторить",
+ "Starting camera...": "Запуск камеры...",
+ "please wait": "подождите",
+ "Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.": "Кулак: влево и вправо двигает, вверх тормозит, вниз ускоряет.<br>Открытая ладонь поворачивает.",
+ "Hand-gesture control only · Auto-pauses if hand leaves frame": "Управление жестами · Без руки в кадре игра встаёт на паузу",
+ "Game is paused.": "Игра на паузе.",
+ "Hand not detected for over 1.5s.": "Руки не видно дольше 1,5 с.",
+ "Show your hand to auto-resume": "Покажите руку, чтобы продолжить",
+ "Press Pause or click Resume to continue": "Нажмите «Продолжить»",
+ "Ready for another round?": "Сыграем ещё?",
+ "Keep your hand inside the camera frame": "Держите руку в кадре",
+ "Camera unavailable": "Камера недоступна",
+ "Open via http://localhost or https:// for webcam access": "Для камеры откройте по ссылке https://",
+ "Webcam access is blocked by the browser. Open this file via http://localhost or https:// (file:// cannot access the camera).": "Браузер блокирует камеру. Откройте игру по ссылке https://, а не как файл.",
+ "The camera stopped. Tap Retry to turn it on again.": "Камера отключилась. Нажмите «Повторить».",
+ "The game is opened as a local file. Phones block the camera this way. Open it from an https:// link.": "Игра открыта как файл, и телефон блокирует камеру. Откройте ссылку https://.",
+ "This address is not secure. Phones allow the camera only on https:// links.": "Адрес не защищён. Камера работает только по https://.",
+ "Camera access was denied. Please allow camera permission in your browser settings and try again.": "Доступ к камере запрещён. Разрешите его в настройках браузера.",
+ "Could not start the webcam or hand-tracking model.": "Не удалось запустить камеру или распознавание.",
+ "Camera calibration": "Настройка камеры",
+ "↻ Redo": "↻ Заново",
+ "Make a fist below your chin and hold it still": "Сожмите кулак ниже подбородка и не двигайте им",
+ "Make a fist in front of the camera and hold it still": "Сожмите кулак перед камерой и не двигайте им",
+ "🚩 Center set. Show an open palm (front or side) for OK": "🚩 Центр отмечен. Покажите ладонь (прямо или боком): это OK",
+ "Test it: make a fist and move it around": "Проверка: сожмите кулак и подвигайте им",
+ "⬅️ left": "⬅️ влево",
+ "➡️ right": "➡️ вправо",
+ "⬆️ up": "⬆️ вверх",
+ "⬇️ down": "⬇️ вниз",
+ "🚩 center": "🚩 центр",
+ ". All good? Show your palm to start": ". Всё верно? Покажите ладонь, и игра начнётся",
+ "👀 No hand in view. ": "👀 Руки не видно. ",
+ "Step": "Шаг",
+ "of": "из",
+ "keep your fist below this line": "кулак держите ниже этой линии"
+};
+  let lang = 'ru';
+  try { if (localStorage.getItem('handytris-lang') === 'en') lang = 'en'; } catch (e) { /* storage blocked */ }
+  const tr = en => (lang === 'ru' && RU[en]) || en;
+
+  // Remembers the English source so the text can be switched later
+  function setText(el, en) {
+    el.dataset.en = en;
+    el.textContent = tr(en);
+  }
 
   /* =========================================================
      1. Retro Web Audio API Synthesizer (no external files)
@@ -1350,7 +1444,7 @@
 
   function updateHUD() {
     scoreDisplay.textContent = score.toLocaleString('en-US');
-    levelDisplay.textContent = `Level ${level}`;
+    levelDisplay.textContent = `${tr('Level')} ${level}`;
     timeDisplay.textContent = formatTime(elapsedMs);
   }
 
@@ -1358,11 +1452,14 @@
 
   function setBtnLabel(btn, mainText, subText = '', withCamIcon = false) {
     const icon = withCamIcon ? CAM_ICON_SVG : '';
-    const sub = subText ? `<span class="btn-sub">${subText}</span>` : '';
-    btn.innerHTML = `<span class="btn-row">${icon}<span>${mainText}</span></span>${sub}`;
+    const sub = subText ? `<span class="btn-sub">${tr(subText)}</span>` : '';
+    btn.innerHTML = `<span class="btn-row">${icon}<span>${tr(mainText)}</span></span>${sub}`;
   }
 
+  let overlayState = ['idle', ''];
+
   function setOverlay(mode, message = '') {
+    overlayState = [mode, message];
     if (mode === 'hidden') {
       boardOverlay.classList.add('hidden');
       return;
@@ -1371,28 +1468,28 @@
     if (mode === 'idle') {
       overlayTitle.textContent = 'HANDYTRIS';
       overlayTitle.className = 'overlay-title accent';
-      overlaySub.innerHTML = 'Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.';
+      overlaySub.innerHTML = tr('Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.');
       overlayStats.style.display = 'none';
       setBtnLabel(startCamBtn, 'Play with camera', '(allow camera)', true);
       startCamBtn.style.display = 'flex';
       restartBtn.style.display = 'none';
-      overlayHint.textContent = 'Hand-gesture control only · Auto-pauses if hand leaves frame';
+      overlayHint.textContent = tr('Hand-gesture control only · Auto-pauses if hand leaves frame');
     } else if (mode === 'paused') {
-      overlayTitle.textContent = 'PAUSED';
+      overlayTitle.textContent = tr('PAUSED');
       overlayTitle.className = 'overlay-title';
-      overlaySub.textContent = message || 'Game is paused.';
+      overlaySub.textContent = tr(message || 'Game is paused.');
       overlayStats.style.display = 'none';
       setBtnLabel(startCamBtn, '▶ Resume');
       startCamBtn.style.display = 'flex';
       setBtnLabel(restartBtn, '↻ Restart');
       restartBtn.style.display = 'flex';
-      overlayHint.textContent = pauseReason === 'hand_lost'
+      overlayHint.textContent = tr(pauseReason === 'hand_lost'
         ? 'Show your hand to auto-resume'
-        : 'Press Pause or click Resume to continue';
+        : 'Press Pause or click Resume to continue');
     } else if (mode === 'gameover') {
-      overlayTitle.textContent = 'GAME OVER';
+      overlayTitle.textContent = tr('GAME OVER');
       overlayTitle.className = 'overlay-title pink';
-      overlaySub.textContent = 'Ready for another round?';
+      overlaySub.textContent = tr('Ready for another round?');
       overlayStats.style.display = 'flex';
       finalScore.textContent = score.toLocaleString('en-US');
       finalLevel.textContent = level;
@@ -1400,16 +1497,16 @@
       setBtnLabel(startCamBtn, '↻ Play again', '(camera)', false);
       startCamBtn.style.display = 'flex';
       restartBtn.style.display = 'none';
-      overlayHint.textContent = 'Keep your hand inside the camera frame';
+      overlayHint.textContent = tr('Keep your hand inside the camera frame');
     } else if (mode === 'cam_error') {
-      overlayTitle.textContent = 'Camera unavailable';
+      overlayTitle.textContent = tr('Camera unavailable');
       overlayTitle.className = 'overlay-title pink';
-      overlaySub.textContent = message;
+      overlaySub.textContent = tr(message);
       overlayStats.style.display = 'none';
       setBtnLabel(startCamBtn, '↻ Retry camera', '(allow camera)', false);
       startCamBtn.style.display = 'flex';
       restartBtn.style.display = 'none';
-      overlayHint.textContent = 'Open via http://localhost or https:// for webcam access';
+      overlayHint.textContent = tr('Open via http://localhost or https:// for webcam access');
     }
   }
 
@@ -1438,7 +1535,7 @@
     resetGameState();
     gameState = 'playing';
     pauseReason = null;
-    pauseBtn.textContent = '⏸ Pause';
+    setText(pauseBtn, '⏸ Pause');
     setOverlay('hidden');
     updateBezel(useCamera ? 'CAM ACTIVE' : 'KEY MODE', useCamera ? 'active' : '');
     if (!useCamera) {
@@ -1451,7 +1548,7 @@
     if (gameState === 'playing') {
       gameState = 'paused';
       pauseReason = reason;
-      pauseBtn.textContent = '▶ Play';
+      setText(pauseBtn, '▶ Play');
       softDropActive = false;
       slowDropActive = false;
       sfx.pause();
@@ -1465,7 +1562,7 @@
     } else if (gameState === 'paused') {
       gameState = 'playing';
       pauseReason = null;
-      pauseBtn.textContent = '⏸ Pause';
+      setText(pauseBtn, '⏸ Pause');
       sfx.resume();
       setOverlay('hidden');
       updateBezel(cameraMode ? 'CAM ACTIVE' : 'KEY MODE', cameraMode ? 'active' : '');
@@ -1484,7 +1581,7 @@
   }
 
   function updateBezel(text, ledClass) {
-    bezelText.textContent = text;
+    setText(bezelText, text);
     statusLed.className = 'status-led' + (ledClass ? ' ' + ledClass : '');
   }
 
@@ -1782,7 +1879,7 @@
   let lastLandmarks = null;
 
   function setCamPill(text, cls = '') {
-    camStatusPill.textContent = text;
+    setText(camStatusPill, text);
     camStatusPill.className = 'cam-pill-status' + (cls ? ' ' + cls : '');
   }
 
@@ -2047,10 +2144,10 @@
     const rightLit = hasHand && currentGesture === 'fist' && activeZone.x === 1;
 
     ctx.fillStyle = slowLit ? '#ffd063' : 'rgba(200, 225, 220, 0.42)';
-    ctx.fillText('▲ SLOW', cx, 10);
+    ctx.fillText(tr('▲ SLOW'), cx, 10);
 
     ctx.fillStyle = fastLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
-    ctx.fillText('▼ DOWN', cx, h - 9);
+    ctx.fillText(tr('▼ DOWN'), cx, h - 9);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = leftLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
@@ -2106,13 +2203,13 @@
         ? (activeZone.y === -1 ? '#f5c156' : '#49e6dd')
         : currentGesture === 'open_palm'
           ? '#a6ffda'
-          : '#3cd07d';
+          : '#49e6dd';
 
       // Guide vector line from center crosshair to live hand coordinate dot
       camCtx.save();
       camCtx.strokeStyle = currentGesture === 'fist'
         ? (activeZone.y === -1 ? 'rgba(245, 193, 86, 0.55)' : 'rgba(73, 230, 221, 0.55)')
-        : 'rgba(60, 208, 125, 0.35)';
+        : 'rgba(73, 230, 221, 0.35)';
       camCtx.lineWidth = 1.2;
       camCtx.setLineDash([2.5, 2.5]);
       camCtx.beginPath();
@@ -2171,12 +2268,12 @@
       const alpha = mode === 'searching' ? (0.45 + 0.35 * Math.sin(performance.now() * 0.006)) : 0.88;
       camCtx.save();
       camCtx.globalAlpha = alpha;
-      drawCornerBrackets(camCtx, bx, by, idleBox, idleBox, '#38c776', 1.7);
+      drawCornerBrackets(camCtx, bx, by, idleBox, idleBox, '#49e6dd', 1.7);
 
       const sx = x => bx + idlePad + x * (idleBox - idlePad * 2);
       const sy = y => by + idlePad + y * (idleBox - idlePad * 2);
 
-      camCtx.strokeStyle = '#38c776';
+      camCtx.strokeStyle = '#49e6dd';
       camCtx.lineWidth = 1.3;
       camCtx.lineCap = 'round';
       camCtx.beginPath();
@@ -2188,7 +2285,7 @@
 
       for (let i = 0; i < IDLE_HAND.length; i++) {
         camCtx.beginPath();
-        camCtx.fillStyle = i === 0 ? '#effff6' : '#45e08a';
+        camCtx.fillStyle = i === 0 ? '#effff6' : '#49e6dd';
         camCtx.arc(sx(IDLE_HAND[i][0]), sy(IDLE_HAND[i][1]), i === 0 ? 2.5 : 1.35, 0, Math.PI * 2);
         camCtx.fill();
       }
@@ -2332,12 +2429,12 @@
       setCamPill('CAM ERROR', 'err');
       updateBezel('CAM ERROR', 'warn');
       const msg = !/^https?:$/.test(location.protocol)
-        ? `The game is opened as a local file (${location.protocol}//). Phones block the camera this way. Open it from an https:// link.`
+        ? 'The game is opened as a local file. Phones block the camera this way. Open it from an https:// link.'
         : !window.isSecureContext
         ? 'This address is not secure. Phones allow the camera only on https:// links.'
         : err && err.name === 'NotAllowedError'
         ? 'Camera access was denied. Please allow camera permission in your browser settings and try again.'
-        : `Could not start the webcam or hand-tracking model (${err && err.name}: ${err && err.message}).`;
+        : `${tr('Could not start the webcam or hand-tracking model.')} (${err && err.name}: ${err && err.message})`;
       setOverlay('cam_error', msg);
     } finally {
       camBusy = false;
@@ -2437,7 +2534,11 @@
 
   const SIDE_PALM_SVG = '<svg width="24" height="46" viewBox="0 0 24 46" role="img" aria-label="Palm from the side" style="vertical-align:middle">' +
     '<path fill="#49e6dd" d="M9 45V33L4 27C2 24 5 21 8 24L9 25V5C9 0 16 0 16 5V45Z"/></svg>';
-  const PALMS = '✋ / ' + SIDE_PALM_SVG;
+  const FIST = '<svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="8" width="18" height="12" rx="4.5" fill="#49e6dd"/><rect x="2.3" y="4.5" width="4" height="7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><rect x="6.5" y="3.5" width="4" height="8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><rect x="10.8" y="3.8" width="4" height="7.7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><rect x="15" y="5.2" width="4" height="6.8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><path d="M4.5 12.2C7.8 11.4 11.8 11.8 13.8 13.5" stroke="#2b1f3d" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>';
+  const PALMS = '<svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true" fill="#49e6dd"><path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/><rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/><rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/><rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/><rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/><rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/></svg> / ' + SIDE_PALM_SVG;
+
+  const fistImage = new Image();
+  fistImage.src = 'data:image/svg+xml,' + encodeURIComponent(FIST.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" '));
 
   function updateSetup(now) {
     if (!setup) return;
@@ -2459,30 +2560,30 @@
     else if (setup.palmSince) progress = (now - setup.palmSince) / PALM_HOLD_MS;
     document.getElementById('setupFill').style.width = Math.min(100, progress * 100) + '%';
 
-    let icon = '✊';
+    let icon = FIST;
     let shownIcon;
     let text = IS_MOBILE
-      ? 'Make a fist below your chin and hold it still'
-      : 'Make a fist in front of the camera and hold it still';
+      ? tr('Make a fist below your chin and hold it still')
+      : tr('Make a fist in front of the camera and hold it still');
     if (setup.step === 2) {
       icon = PALMS;
-      text = '🚩 Center set. Show an open palm (front or side) for OK';
+      text = tr('🚩 Center set. Show an open palm (front or side) for OK');
     } else if (setup.step === 3) {
       if (!setup.sawFist) {
-        text = 'Test it: make a fist and move it around';
+        text = tr('Test it: make a fist and move it around');
       } else {
         const dirs = [];
         if (currentGesture === 'fist') {
-          if (activeZone.x) dirs.push(activeZone.x < 0 ? '⬅️ left' : '➡️ right');
-          if (activeZone.y) dirs.push(activeZone.y < 0 ? '⬆️ up' : '⬇️ down');
+          if (activeZone.x) dirs.push(activeZone.x < 0 ? tr('⬅️ left') : tr('➡️ right'));
+          if (activeZone.y) dirs.push(activeZone.y < 0 ? tr('⬆️ up') : tr('⬇️ down'));
         }
-        icon = '✊ → ' + PALMS;
-        text = (dirs.join(', ') || '🚩 center') + '. All good? Show your palm to start';
+        icon = FIST + ' → ' + PALMS;
+        text = (dirs.join(', ') || tr('🚩 center')) + tr('. All good? Show your palm to start');
       }
     }
-    if (!screenHand) text = '👀 No hand in view. ' + text;
+    if (!screenHand) text = tr('👀 No hand in view. ') + text;
 
-    document.getElementById('setupStep').textContent = `Step ${setup.step} of 3`;
+    document.getElementById('setupStep').textContent = `${tr('Step')} ${setup.step} ${tr('of')} 3`;
     shownIcon = document.getElementById('setupIcon');
     if (shownIcon.dataset.icon !== icon) {
       shownIcon.dataset.icon = icon;
@@ -2529,7 +2630,8 @@
       c.fillStyle = '#fff';
       c.font = '700 13px system-ui, sans-serif';
       c.textAlign = 'center';
-      c.fillText('✊ keep your fist below this line', w / 2, ly - 8);
+      c.fillText(tr('keep your fist below this line'), w / 2 + 12, ly - 8);
+      c.drawImage(fistImage, w / 2 + 12 - c.measureText(tr('keep your fist below this line')).width / 2 - 26, ly - 26, 22, 22);
     }
     if (screenHand) {
       c.strokeStyle = '#49e6dd';
@@ -2667,7 +2769,7 @@
   muteBtn.addEventListener('click', () => {
     sfx.unlock();
     const m = sfx.toggleMute();
-    muteBtn.textContent = m ? '🔇 Mute' : '🔊 SFX';
+    setText(muteBtn, m ? '🔇 Mute' : '🔊 SFX');
   });
 
   // Only P / Escape pause shortcut (classic D-pad, round button & arrow keys are disabled)
@@ -2719,9 +2821,23 @@
     requestAnimationFrame(loop);
   }
 
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-en]').forEach(el => { el.textContent = tr(el.dataset.en); });
+    setOverlay(...overlayState);
+    updateHUD();
+    updateSetup(performance.now());
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => {
+    lang = lang === 'ru' ? 'en' : 'ru';
+    try { localStorage.setItem('handytris-lang', lang); } catch (e) { /* storage blocked */ }
+    applyLang();
+  }));
+
   window.addEventListener('resize', resizeCanvases);
   resizeCanvases();
-  updateHUD();
+  applyLang();
   requestAnimationFrame(loop);
 })();
 </script>
