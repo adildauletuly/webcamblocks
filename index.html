@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>HANDYTRIS — Gesture Tetris Console</title>
+<title>WebcamBlocks</title>
 <style>
   :root {
     --bg-outer: #0d0814;
@@ -173,7 +173,7 @@
     gap: 1.5%;
   }
 
-  /* Header row: HANDYTRIS + Level */
+  /* Header row: WEBCAMBLOCKS + Level */
   .header-row {
     flex: 0 0 auto;
     display: flex;
@@ -200,7 +200,7 @@
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   }
 
-  /* Playfield row: left gray pieces | big pink Tetris board | right gray pieces */
+  /* Playfield row: left gray pieces | big pink Block board | right gray pieces */
   .playfield-row {
     flex: 1 1 auto;
     min-height: 0;
@@ -247,7 +247,7 @@
     max-width: 34%;
   }
 
-  /* Recessed pink-bordered Tetris screen */
+  /* Recessed pink-bordered Block screen */
   .board-frame {
     position: relative;
     height: 100%;
@@ -276,7 +276,7 @@
     border-radius: 8px;
   }
 
-  /* Overlays inside Tetris screen (Start / Pause / Game Over) */
+  /* Overlays inside Block screen (Start / Pause / Game Over) */
   .board-overlay {
     position: absolute;
     inset: 4px;
@@ -760,7 +760,7 @@
 </head>
 <body>
 
-<main class="console" role="application" aria-label="HANDYTRIS">
+<main class="console" role="application" aria-label="WEBCAMBLOCKS">
   <!-- Top bezel with subtle status LED, Mute & Pause -->
   <div class="top-bezel">
     <div class="bezel-status">
@@ -776,15 +776,15 @@
 
   <div class="plastic-seam"></div>
 
-  <!-- Upper half: Brand, Level, side upright gray tetrominoes, big pink Tetris board -->
+  <!-- Upper half: Brand, Level, side upright gray pieces, big pink Block board -->
   <section class="upper-half">
     <header class="header-row">
-      <div class="brand"><span class="handy">HANDY</span><span class="tris">TRIS</span></div>
+      <div class="brand"><span class="handy">WEBCAM</span><span class="tris">BLOCKS</span></div>
       <div id="levelDisplay" class="level-badge">Level 1</div>
     </header>
 
     <div class="playfield-row">
-      <!-- Left side upright neutral gray tetrominoes -->
+      <!-- Left side upright neutral gray pieces -->
       <div class="side-deco left" aria-hidden="true">
         <!-- T-piece -->
         <div class="deco-slot">
@@ -833,13 +833,13 @@
         </div>
       </div>
 
-      <!-- Central pink-bordered Tetris board -->
+      <!-- Central pink-bordered Block board -->
       <div class="board-frame">
         <canvas id="boardCanvas"></canvas>
 
         <!-- Start / Pause / Game Over overlay -->
         <div id="boardOverlay" class="board-overlay">
-          <h2 id="overlayTitle" class="overlay-title accent">HANDYTRIS</h2>
+          <h2 id="overlayTitle" class="overlay-title accent">WEBCAMBLOCKS</h2>
           <p id="overlaySub" class="overlay-sub">
             </p>
           <div id="overlayStats" class="overlay-stats" style="display:none;">
@@ -866,7 +866,7 @@
         </div>
       </div>
 
-      <!-- Right side upright neutral gray tetrominoes -->
+      <!-- Right side upright neutral gray pieces -->
       <div class="side-deco right" aria-hidden="true">
         <!-- L-piece -->
         <div class="deco-slot">
@@ -1083,7 +1083,7 @@
  "↻ Retry camera": "↻ Повторить",
  "Starting camera...": "Запуск камеры...",
  "please wait": "подождите",
- "Fist or palm: left and right move, up slows, down drops.<br>Flash palm ⇄ fist to rotate.": "Кулак или ладонь: влево и вправо двигают, вверх тормозит, вниз ускоряет.<br>Поворот: смените ладонь на кулак или наоборот.",
+ "Fist or palm: left and right move, up slows, down drops.<br>Fist → palm rotates.": "Кулак или ладонь: влево и вправо двигают, вверх тормозит, вниз ускоряет.<br>Поворот: кулак → ладонь.",
  "Hand-gesture control only · Auto-pauses if hand leaves frame": "Управление жестами · Без руки в кадре игра встаёт на паузу",
  "Game is paused.": "Игра на паузе.",
  "Hand not detected for over 1.5s.": "Руки не видно дольше 1,5 с.",
@@ -1194,7 +1194,7 @@
   const sfx = new SoundFX();
 
   /* =========================================================
-     2. Classic 10x20 Tetris Engine (7-bag, Ghost, Wall-Kick)
+     2. Classic 10x20 Block Engine (7-bag, Ghost, Wall-Kick)
      ========================================================= */
   const COLS = 10;
   const ROWS = 20;
@@ -1478,9 +1478,9 @@
     }
     boardOverlay.classList.remove('hidden');
     if (mode === 'idle') {
-      overlayTitle.textContent = 'HANDYTRIS';
+      overlayTitle.textContent = 'WEBCAMBLOCKS';
       overlayTitle.className = 'overlay-title accent';
-      overlaySub.innerHTML = tr('Fist or palm: left and right move, up slows, down drops.<br>Flash palm ⇄ fist to rotate.');
+      overlaySub.innerHTML = tr('Fist or palm: left and right move, up slows, down drops.<br>Fist → palm rotates.');
       overlayStats.style.display = 'none';
       setBtnLabel(startCamBtn, 'Play with camera', '(allow camera)', true);
       startCamBtn.style.display = 'flex';
@@ -1546,7 +1546,6 @@
     cameraMode = useCamera;
     resetGameState();
     lastShape = null;
-    flashStart = 0;
     gameState = 'playing';
     pauseReason = null;
     setText(pauseBtn, '⏸ Pause');
@@ -1872,11 +1871,8 @@
     };
   }
 
-  // Fist and open palm both move the piece. A flash (switching between them)
-  // rotates it; switching back within FLASH_MS belongs to the same flash
-  const FLASH_MS = 700;
+  // Fist and open palm both move the piece. Opening a fist into a palm rotates it
   let lastShape = null;
-  let flashStart = 0;
   const isHandShape = () => currentGesture === 'fist' || currentGesture === 'open_palm';
 
   // Gesture state machine
@@ -1988,14 +1984,9 @@
       currentGesture = pendingGesture;
 
       if (isHandShape()) {
-        if (lastShape && lastShape !== currentGesture && gameState === 'playing') {
-          if (now - flashStart < FLASH_MS) {
-            flashStart = 0;
-          } else {
-            rotateCurrent();
-            flashStart = now;
-            rotateFlashUntil = now + 280;
-          }
+        if (lastShape === 'fist' && currentGesture === 'open_palm' && gameState === 'playing') {
+          rotateCurrent();
+          rotateFlashUntil = now + 280;
         }
         lastShape = currentGesture;
       } else {
@@ -2632,18 +2623,6 @@
     c.drawImage(camVideo, 0, 0, dw, dh);
     c.restore();
 
-    if (IS_MOBILE) { // hand area: below this line
-      const ly = y0 + dh * 0.5;
-      c.strokeStyle = 'rgba(255,255,255,0.7)';
-      c.setLineDash([8, 6]);
-      c.beginPath(); c.moveTo(x0, ly); c.lineTo(x0 + dw, ly); c.stroke();
-      c.setLineDash([]);
-      c.fillStyle = '#fff';
-      c.font = '700 13px system-ui, sans-serif';
-      c.textAlign = 'center';
-      c.fillText(tr('keep your fist below this line'), w / 2 + 12, ly - 8);
-      c.drawImage(fistImage, w / 2 + 12 - c.measureText(tr('keep your fist below this line')).width / 2 - 26, ly - 26, 22, 22);
-    }
     // Center lines: at the default spot first, then through the marked center
     // The lines follow the hand until the center is fixed
     const follow = neutral ? null : candidate;
@@ -2656,10 +2635,12 @@
     c.shadowColor = '#000';
     c.shadowBlur = 3;
     c.setLineDash([10, 6]);
-    c.beginPath();
-    c.moveTo(sx, y0); c.lineTo(sx, y0 + dh);
-    c.moveTo(x0, sy); c.lineTo(x0 + dw, sy);
-    c.stroke();
+    if (!IS_MOBILE || neutral || follow) { // phones: no lines until a fist is seen
+      c.beginPath();
+      c.moveTo(sx, y0); c.lineTo(sx, y0 + dh);
+      c.moveTo(x0, sy); c.lineTo(x0 + dw, sy);
+      c.stroke();
+    }
     if (!neutral) {
       c.setLineDash([]);
       c.strokeStyle = '#49e6dd';
