@@ -806,6 +806,12 @@
     .setup-text { font-size: 13px; }
     .setup-actions .game-btn { padding: 8px; }
   }
+  /* Status text must never slide under the buttons */
+  .top-bezel { gap: 6px; padding-left: 4%; padding-right: 3%; }
+  .bezel-status { flex: 1 1 0; min-width: 0; gap: 5px; white-space: nowrap; }
+  #bezelText { font-size: clamp(9px, 1.45vh, 12px); letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+  .bezel-actions { flex: 0 0 auto; gap: 4px; }
+  .mini-btn { min-width: 40px; padding: 4px 8px; font-size: 12px; }
 </style>
 </head>
 <body>
