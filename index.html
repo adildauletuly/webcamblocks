@@ -1017,8 +1017,8 @@
   <button class="mini-btn lang-btn setup-lang" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
   <h2 data-en="Set your control center">Set your control center</h2>
   <div class="setup-steps">
-    <span><b>1.</b> <i data-en="Mark center"></i></span>
-    <span><b>2.</b> <i data-en="Confirm"></i></span>
+    <span><b>1.</b> <i data-en="Fist: aim"></i></span>
+    <span><b>2.</b> <i data-en="Palm: fix"></i></span>
     <span><b>3.</b> <i data-en="Test"></i></span>
   </div>
   <div id="setupStep" class="setup-step"></div>
@@ -1100,17 +1100,10 @@
  "Camera access was denied. Please allow camera permission in your browser settings and try again.": "Доступ к камере запрещён. Разрешите его в настройках браузера.",
  "Could not start the webcam or hand-tracking model.": "Не удалось запустить камеру или распознавание.",
  "Set your control center": "Отметьте центр управления",
- "Mark center": "Центр",
- "Confirm": "Подтвердить",
  "Test": "Проверка",
  "fist here": "кулак сюда",
- "hold still": "замрите",
  "lower your fist": "опустите кулак",
- "make a fist": "сожмите кулак",
  "↻ Redo": "↻ Заново",
- "Make a fist below your chin where it is comfortable. The lines will follow it: hold still to fix the center": "Сожмите кулак ниже подбородка, где удобно. Линии пойдут за ним: замрите, и центр закрепится",
- "Show your fist where it is comfortable. The lines will follow it: hold still to fix the center": "Покажите кулак там, где удобно. Линии пойдут за ним: замрите, и центр закрепится",
- "🚩 Center set. Show an open palm (front or side) for OK": "🚩 Центр отмечен. Покажите ладонь (прямо или боком): это OK",
  "Test it: make a fist and move it around": "Проверка: сожмите кулак и подвигайте им",
  "⬅️ left": "⬅️ влево",
  "➡️ right": "➡️ вправо",
@@ -1121,7 +1114,13 @@
  "👀 No hand in view. ": "👀 Руки не видно. ",
  "Step": "Шаг",
  "of": "из",
- "keep your fist below this line": "кулак держите ниже этой линии"
+ "keep your fist below this line": "кулак держите ниже этой линии",
+ "Fist: aim": "Кулак: центр",
+ "Palm: fix": "Ладонь: ОК",
+ "open palm = fix": "ладонь = закрепить",
+ "Show your fist below your chin, where it is comfortable": "Покажите кулак ниже подбородка, где удобно",
+ "Show your fist where it is comfortable": "Покажите кулак там, где удобно",
+ "The lines follow your fist. Open your palm to fix the center there": "Линии идут за кулаком. Раскройте ладонь, чтобы закрепить центр"
 };
   let lang = 'ru';
   try { if (localStorage.getItem('handytris-lang') === 'en') lang = 'en'; } catch (e) { /* storage blocked */ }
@@ -1837,20 +1836,18 @@
 
   // Calibration (phones): the spot where the player holds the hand still becomes
   // the control center, so it can be to the right or left while they look ahead
-  const CALIB_FRAMES = 14; // about 0.7 s of detections
-  const CALIB_JITTER = 0.09; // a close hand shakes more in frame units
   let neutral = null;      // { x, y } once calibrated
-  let calibAnchor = null;
-  let calibCount = 0;
+  let candidate = null;    // last spot where a fist was seen
+  let fistFrames = 0;
 
   function isCalibrating() {
-    return setup !== null && setup.step === 1;
+    return setup !== null && setup.step < 3;
   }
 
   function resetCalibration() {
     neutral = null;
-    calibAnchor = null;
-    calibCount = 0;
+    candidate = null;
+    fistFrames = 0;
     smoothCenter = null;
   }
 
@@ -1858,22 +1855,19 @@
     return neutral || { x: 0.5, y: 0.5 };
   }
 
+  // Only a steady fist moves the lines, so opening the hand does not shift them
   function calibrate(pos, gesture) {
-    // Only a hand in the lower half counts, and not an open palm
-    if ((IS_MOBILE && pos.y < 0.5) || gesture === 'open_palm') {
-      calibAnchor = null;
-      return;
-    }
-    if (!calibAnchor || Math.hypot(pos.x - calibAnchor.x, pos.y - calibAnchor.y) > CALIB_JITTER) {
-      calibAnchor = { x: pos.x, y: pos.y };
-      calibCount = 0;
-    } else if (++calibCount >= CALIB_FRAMES) {
-      // Keep room to move in every direction before the hand leaves the frame
-      neutral = {
-        x: Math.max(0.2, Math.min(0.8, pos.x)),
-        y: Math.max(IS_MOBILE ? 0.5 : 0.3, Math.min(IS_MOBILE ? 0.85 : 0.75, pos.y))
-      };
-    }
+    if (gesture !== 'fist' || pendingGesture !== 'fist' || (IS_MOBILE && pos.y < 0.5)) return;
+    candidate = { x: pos.x, y: pos.y };
+    fistFrames++;
+  }
+
+  function fixCenter() {
+    // Keep room to move in every direction before the hand leaves the frame
+    neutral = {
+      x: Math.max(0.2, Math.min(0.8, candidate.x)),
+      y: Math.max(IS_MOBILE ? 0.5 : 0.3, Math.min(IS_MOBILE ? 0.85 : 0.75, candidate.y))
+    };
   }
 
   // Gesture state machine
@@ -2536,6 +2530,7 @@
   function confirmSetup() {
     if (!setup || setup.step === 1) return;
     if (setup.step === 2) {
+      fixCenter();
       setup.step = 3;
       setup.palmSince = 0;
       sfx.rotate();
@@ -2555,7 +2550,7 @@
 
   function updateSetup(now) {
     if (!setup) return;
-    if (setup.step === 1 && neutral) {
+    if (setup.step === 1 && fistFrames >= 3) {
       setup.step = 2;
       sfx.rotate();
     }
@@ -2569,18 +2564,17 @@
     }
 
     let progress = 0;
-    if (setup.step === 1) progress = calibCount / CALIB_FRAMES;
-    else if (setup.palmSince) progress = (now - setup.palmSince) / PALM_HOLD_MS;
+    if (setup.palmSince) progress = (now - setup.palmSince) / PALM_HOLD_MS;
     document.getElementById('setupFill').style.width = Math.min(100, progress * 100) + '%';
 
     let icon = FIST;
     let shownIcon;
     let text = IS_MOBILE
-      ? tr('Make a fist below your chin where it is comfortable. The lines will follow it: hold still to fix the center')
-      : tr('Show your fist where it is comfortable. The lines will follow it: hold still to fix the center');
+      ? tr('Show your fist below your chin, where it is comfortable')
+      : tr('Show your fist where it is comfortable');
     if (setup.step === 2) {
-      icon = PALMS;
-      text = tr('🚩 Center set. Show an open palm (front or side) for OK');
+      icon = FIST + ' → ' + PALMS;
+      text = tr('The lines follow your fist. Open your palm to fix the center there');
     } else if (setup.step === 3) {
       if (!setup.sawFist) {
         text = tr('Test it: make a fist and move it around');
@@ -2649,7 +2643,7 @@
     }
     // Center lines: at the default spot first, then through the marked center
     // The lines follow the hand until the center is fixed
-    const follow = !neutral && screenHand ? smoothCenter : null;
+    const follow = neutral ? null : candidate;
     const spot = neutral || follow || { x: 0.5, y: IS_MOBILE ? 0.7 : 0.5 };
     const sx = x0 + spot.x * dw;
     const sy = y0 + spot.y * dh;
@@ -2668,16 +2662,18 @@
       c.strokeStyle = '#49e6dd';
       c.lineWidth = 4;
       c.beginPath(); c.arc(sx, sy, 34, 0, Math.PI * 2); c.stroke();
-      if (calibCount) { // ring fills while the fist is held still
+      if (setup.palmSince) { // ring fills while the palm is held
         c.strokeStyle = '#54f096';
         c.lineWidth = 7;
-        c.beginPath(); c.arc(sx, sy, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * calibCount / CALIB_FRAMES); c.stroke();
+        const done = Math.min(1, (performance.now() - setup.palmSince) / PALM_HOLD_MS);
+        c.beginPath(); c.arc(sx, sy, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * done); c.stroke();
       }
       c.fillStyle = '#fff';
       c.font = '700 15px system-ui, sans-serif';
       c.textAlign = 'center';
       let label = 'fist here';
-      if (follow) label = IS_MOBILE && follow.y < 0.5 ? 'lower your fist' : currentGesture === 'open_palm' ? 'make a fist' : 'hold still';
+      if (follow) label = 'open palm = fix';
+      else if (IS_MOBILE && screenHand && smoothCenter.y < 0.5) label = 'lower your fist';
       c.fillText(tr(label), sx, sy + 54);
     }
     c.restore();
@@ -2770,7 +2766,6 @@
         updateGestureCards(now);
 
         const missingMs = now - lastHandSeenTime;
-        calibAnchor = null;
         smoothCenter = null;
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
           setCamPill('NO HAND', 'warn');
