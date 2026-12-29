@@ -1407,6 +1407,7 @@
   function startNewGame(useCamera) {
     sfx.unlock();
     cameraMode = useCamera;
+    resetCalibration();
     resetGameState();
     gameState = 'playing';
     pauseReason = null;
@@ -1600,6 +1601,21 @@
     }
   }
 
+  function drawCalibrationHint() {
+    const w = boardCanvas.clientWidth;
+    const h = boardCanvas.clientHeight;
+    boardCtx.save();
+    boardCtx.fillStyle = 'rgba(11, 5, 20, 0.85)';
+    boardCtx.fillRect(0, h * 0.38, w, h * 0.2);
+    boardCtx.fillStyle = '#ffffff';
+    boardCtx.textAlign = 'center';
+    boardCtx.font = `800 ${Math.round(w * 0.085)}px system-ui, sans-serif`;
+    boardCtx.fillText('Hold your fist still', w / 2, h * 0.46);
+    boardCtx.font = `600 ${Math.round(w * 0.065)}px system-ui, sans-serif`;
+    boardCtx.fillText('where it feels comfortable', w / 2, h * 0.53);
+    boardCtx.restore();
+  }
+
   function drawNext() {
     const w = nextCanvas.clientWidth;
     const h = nextCanvas.clientHeight;
@@ -1696,6 +1712,42 @@
   const DEAD_X = 0.085;
   const DEAD_Y = IS_MOBILE ? 0.075 : 0.085;
   const FULL_X = IS_MOBILE ? 0.19 : 0.245;
+
+  // Calibration (phones): the spot where the player holds the hand still becomes
+  // the control center, so it can be to the right or left while they look ahead
+  const CALIB_FRAMES = 14; // about 0.7 s of detections
+  const CALIB_JITTER = 0.05;
+  let neutral = null;      // { x, y } once calibrated
+  let calibAnchor = null;
+  let calibCount = 0;
+
+  function isCalibrating() {
+    return IS_MOBILE && cameraMode && !neutral;
+  }
+
+  function resetCalibration() {
+    neutral = null;
+    calibAnchor = null;
+    calibCount = 0;
+    smoothCenter = null;
+  }
+
+  function getCenter() {
+    return neutral || { x: 0.5, y: 0.5 };
+  }
+
+  function calibrate(pos) {
+    if (!calibAnchor || Math.hypot(pos.x - calibAnchor.x, pos.y - calibAnchor.y) > CALIB_JITTER) {
+      calibAnchor = { x: pos.x, y: pos.y };
+      calibCount = 0;
+    } else if (++calibCount >= CALIB_FRAMES) {
+      // Keep room to move in every direction before the hand leaves the frame
+      neutral = {
+        x: Math.max(0.22, Math.min(0.78, pos.x)),
+        y: Math.max(0.25, Math.min(0.75, pos.y))
+      };
+    }
+  }
 
   // Gesture state machine
   let currentGesture = 'none'; // 'none' | 'fist' | 'open_palm'
@@ -1847,9 +1899,11 @@
       neutralFrames = 0;
     }
 
-    // Coordinate-grid continuous control around center (0.5, 0.5)
-    const dx = smoothCenter.x - 0.5;
-    const dy = smoothCenter.y - 0.5;
+    // Coordinate-grid continuous control around the calibrated center
+    if (isCalibrating() && gameState === 'playing') calibrate(smoothCenter);
+    const center = getCenter();
+    const dx = isCalibrating() ? 0 : smoothCenter.x - center.x;
+    const dy = isCalibrating() ? 0 : smoothCenter.y - center.y;
     const zx = dx > DEAD_X ? 1 : dx < -DEAD_X ? -1 : 0;
     const zy = dy > DEAD_Y ? 1 : dy < -DEAD_Y ? -1 : 0;
     activeZone = { x: zx, y: zy };
@@ -2039,8 +2093,8 @@
       const handCY = (minY + maxY) / 2;
 
       // Exact coordinate-mapped position on grid (matches DEAD_X / DEAD_Y deadzone border pixel-for-pixel!)
-      const rawX = w * 0.5 + (smoothCenter.x - 0.5) * w * GRID_GAIN;
-      const rawY = h * 0.5 + (smoothCenter.y - 0.5) * h * GRID_GAIN;
+      const rawX = w * 0.5 + (smoothCenter.x - getCenter().x) * w * GRID_GAIN;
+      const rawY = h * 0.5 + (smoothCenter.y - getCenter().y) * h * GRID_GAIN;
       const dotX = Math.max(10, Math.min(w - 10, rawX));
       const dotY = Math.max(10, Math.min(h - 10, rawY));
       const clampedX = Math.max(boxSize * 0.54, Math.min(w - boxSize * 0.54, dotX));
@@ -2339,8 +2393,11 @@
           : currentGesture === 'open_palm'
             ? 'PALM · ROTATE'
             : 'HAND OK';
-        setCamPill(label, 'ok');
-        if (gameState === 'playing') updateBezel('HAND LOCKED', 'hand');
+        setCamPill(isCalibrating() ? 'HOLD STILL' : label, isCalibrating() ? 'warn' : 'ok');
+        if (gameState === 'playing') {
+          if (isCalibrating()) updateBezel('HOLD HAND STILL', 'warn');
+          else updateBezel('HAND LOCKED', 'hand');
+        }
 
         // Auto-resume if previously auto-paused due to lost hand
         if (gameState === 'paused' && pauseReason === 'hand_lost' && (now - handReturnSince) > 350) {
@@ -2358,6 +2415,8 @@
         updateGestureCards(now);
 
         const missingMs = now - lastHandSeenTime;
+        calibAnchor = null;
+        if (missingMs > 1500) resetCalibration();
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
           setCamPill('NO HAND', 'warn');
           togglePause('hand_lost');
@@ -2431,7 +2490,9 @@
         timeDisplay.textContent = formatTime(elapsedMs);
       }
 
-      if (flashTimer > 0) {
+      if (isCalibrating()) {
+        dropAccumMs = 0;
+      } else if (flashTimer > 0) {
         flashTimer -= dt;
         if (flashTimer <= 0) finishLineClear();
       } else {
@@ -2450,6 +2511,7 @@
     }
 
     drawBoard();
+    if (gameState === 'playing' && isCalibrating()) drawCalibrationHint();
     runHandDetection(now);
     requestAnimationFrame(loop);
   }
