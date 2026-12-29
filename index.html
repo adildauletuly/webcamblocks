@@ -754,7 +754,7 @@
   <div class="top-bezel">
     <div class="bezel-status">
       <span id="statusLed" class="status-led"></span>
-      <span id="bezelText">READY V7</span>
+      <span id="bezelText">READY V8</span>
     </div>
     <div class="bezel-actions">
       <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)">⏸ Pause</button>
@@ -1002,15 +1002,15 @@
 </main>
 
 <div id="setup" class="setup" hidden>
-  <h2>Калибровка камеры</h2>
+  <h2>Camera calibration</h2>
   <div id="setupStep" class="setup-step"></div>
   <div id="setupIcon" class="setup-icon" aria-hidden="true"></div>
   <p id="setupText" class="setup-text" aria-live="polite"></p>
   <canvas id="setupCanvas"></canvas>
   <div class="setup-bar"><div id="setupFill"></div></div>
   <div class="setup-actions">
-    <button id="setupRedo" class="game-btn secondary" type="button">↻ Заново</button>
-    <button id="setupOk" class="game-btn primary" type="button">✋ ОК</button>
+    <button id="setupRedo" class="game-btn secondary" type="button">↻ Redo</button>
+    <button id="setupOk" class="game-btn primary" type="button">✋ OK</button>
   </div>
 </div>
 
@@ -1811,7 +1811,7 @@
   // Uses 3D joint positions, so the hand can face the camera with the palm,
   // the back or the side. Each finger is judged by how straight it is:
   // knuckle-to-tip distance / length along the joints (1 = fully straight)
-  function classifyGesture(lm) {
+  function classifyGesture(lm, flat) {
     let extended = 0;
     let curled = 0;
     for (const base of [5, 9, 13, 17]) { // index, middle, ring, pinky
@@ -1824,6 +1824,13 @@
     }
     if (extended >= 3 && curled === 0) return 'open_palm';
     if (curled >= 3) return 'fist';
+    // Open palm seen from the side looks like one long narrow line: the knuckles
+    // overlap in the picture and hidden fingers are estimated less accurately
+    if (flat) {
+      const palm = Math.hypot(flat[9].x - flat[0].x, flat[9].y - flat[0].y);
+      const width = Math.hypot(flat[17].x - flat[5].x, flat[17].y - flat[5].y);
+      if (width < palm * 0.45 && extended >= 2 && curled <= 1) return 'open_palm';
+    }
     return 'none';
   }
 
@@ -1851,7 +1858,8 @@
       smoothCenter.y += (cy - smoothCenter.y) * alpha;
     }
 
-    const gesture = classifyGesture(worldLm || shape);
+    const gesture = classifyGesture(worldLm || shape,
+      lm.map(p => ({ x: p.x * (camVideo.videoWidth || 4), y: p.y * (camVideo.videoHeight || 3) })));
 
     // Debounce / hysteresis: require 3 consecutive frames to switch gesture
     if (gesture === pendingGesture) {
@@ -2426,6 +2434,10 @@
     }
   }
 
+  const SIDE_PALM_SVG = '<svg width="24" height="46" viewBox="0 0 24 46" role="img" aria-label="Palm from the side" style="vertical-align:middle">' +
+    '<path fill="#49e6dd" d="M9 45V33L4 27C2 24 5 21 8 24L9 25V5C9 0 16 0 16 5V45Z"/></svg>';
+  const PALMS = '✋ / ' + SIDE_PALM_SVG;
+
   function updateSetup(now) {
     if (!setup) return;
     if (setup.step === 1 && neutral) {
@@ -2447,29 +2459,34 @@
     document.getElementById('setupFill').style.width = Math.min(100, progress * 100) + '%';
 
     let icon = '✊';
+    let shownIcon;
     let text = IS_MOBILE
-      ? 'Сожмите кулак ниже подбородка и держите неподвижно'
-      : 'Сожмите кулак перед камерой и держите неподвижно';
+      ? 'Make a fist below your chin and hold it still'
+      : 'Make a fist in front of the camera and hold it still';
     if (setup.step === 2) {
-      icon = '✋';
-      text = '🚩 Центр отмечен. Покажите ладонь: это «ОК»';
+      icon = PALMS;
+      text = '🚩 Center set. Show an open palm (front or side) for OK';
     } else if (setup.step === 3) {
       if (!setup.sawFist) {
-        text = 'Проверка: сожмите кулак и подвигайте им';
+        text = 'Test it: make a fist and move it around';
       } else {
         const dirs = [];
         if (currentGesture === 'fist') {
-          if (activeZone.x) dirs.push(activeZone.x < 0 ? '⬅️ влево' : '➡️ вправо');
-          if (activeZone.y) dirs.push(activeZone.y < 0 ? '⬆️ вверх' : '⬇️ вниз');
+          if (activeZone.x) dirs.push(activeZone.x < 0 ? '⬅️ left' : '➡️ right');
+          if (activeZone.y) dirs.push(activeZone.y < 0 ? '⬆️ up' : '⬇️ down');
         }
-        icon = '✊ → ✋';
-        text = (dirs.join(', ') || '🚩 центр') + '. Всё верно? Покажите ладонь, и игра начнётся';
+        icon = '✊ → ' + PALMS;
+        text = (dirs.join(', ') || '🚩 center') + '. All good? Show your palm to start';
       }
     }
-    if (!screenHand) text = '👀 Руки не видно. ' + text;
+    if (!screenHand) text = '👀 No hand in view. ' + text;
 
-    document.getElementById('setupStep').textContent = `Шаг ${setup.step} из 3`;
-    document.getElementById('setupIcon').textContent = icon;
+    document.getElementById('setupStep').textContent = `Step ${setup.step} of 3`;
+    shownIcon = document.getElementById('setupIcon');
+    if (shownIcon.dataset.icon !== icon) {
+      shownIcon.dataset.icon = icon;
+      shownIcon.innerHTML = icon;
+    }
     document.getElementById('setupText').textContent = text;
     document.getElementById('setupOk').style.visibility = setup.step === 1 ? 'hidden' : 'visible';
 
@@ -2511,7 +2528,7 @@
       c.fillStyle = '#fff';
       c.font = '700 13px system-ui, sans-serif';
       c.textAlign = 'center';
-      c.fillText('✊ кулак ниже этой линии', w / 2, ly - 8);
+      c.fillText('✊ keep your fist below this line', w / 2, ly - 8);
     }
     if (screenHand) {
       c.strokeStyle = '#49e6dd';
