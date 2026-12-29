@@ -1083,7 +1083,7 @@
  "↻ Retry camera": "↻ Повторить",
  "Starting camera...": "Запуск камеры...",
  "please wait": "подождите",
- "Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.": "Кулак: влево и вправо двигает, вверх тормозит, вниз ускоряет.<br>Открытая ладонь поворачивает.",
+ "Fist or palm: left and right move, up slows, down drops.<br>Flash palm ⇄ fist to rotate.": "Кулак или ладонь: влево и вправо двигают, вверх тормозит, вниз ускоряет.<br>Поворот: смените ладонь на кулак или наоборот.",
  "Hand-gesture control only · Auto-pauses if hand leaves frame": "Управление жестами · Без руки в кадре игра встаёт на паузу",
  "Game is paused.": "Игра на паузе.",
  "Hand not detected for over 1.5s.": "Руки не видно дольше 1,5 с.",
@@ -1480,7 +1480,7 @@
     if (mode === 'idle') {
       overlayTitle.textContent = 'HANDYTRIS';
       overlayTitle.className = 'overlay-title accent';
-      overlaySub.innerHTML = tr('Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.');
+      overlaySub.innerHTML = tr('Fist or palm: left and right move, up slows, down drops.<br>Flash palm ⇄ fist to rotate.');
       overlayStats.style.display = 'none';
       setBtnLabel(startCamBtn, 'Play with camera', '(allow camera)', true);
       startCamBtn.style.display = 'flex';
@@ -1545,6 +1545,8 @@
     sfx.unlock();
     cameraMode = useCamera;
     resetGameState();
+    lastShape = null;
+    flashStart = 0;
     gameState = 'playing';
     pauseReason = null;
     setText(pauseBtn, '⏸ Pause');
@@ -1870,6 +1872,13 @@
     };
   }
 
+  // Fist and open palm both move the piece. A flash (switching between them)
+  // rotates it; switching back within FLASH_MS belongs to the same flash
+  const FLASH_MS = 700;
+  let lastShape = null;
+  let flashStart = 0;
+  const isHandShape = () => currentGesture === 'fist' || currentGesture === 'open_palm';
+
   // Gesture state machine
   let currentGesture = 'none'; // 'none' | 'fist' | 'open_palm'
   let pendingGesture = 'none';
@@ -1978,28 +1987,22 @@
       const prev = currentGesture;
       currentGesture = pendingGesture;
 
-      if (currentGesture !== 'fist') {
+      if (isHandShape()) {
+        if (lastShape && lastShape !== currentGesture && gameState === 'playing') {
+          if (now - flashStart < FLASH_MS) {
+            flashStart = 0;
+          } else {
+            rotateCurrent();
+            flashStart = now;
+            rotateFlashUntil = now + 280;
+          }
+        }
+        lastShape = currentGesture;
+      } else {
         activeZone = { x: 0, y: 0 };
         softDropActive = false;
         slowDropActive = false;
       }
-
-      if (currentGesture === 'open_palm' && prev !== 'open_palm') {
-        if (gameState === 'playing' && rotateArmed && (now - lastRotateMs) > 420) {
-          rotateCurrent();
-          lastRotateMs = now;
-          rotateArmed = false;
-          rotateFlashUntil = now + 280;
-        }
-      }
-    }
-
-    // Re-arm rotation latch after leaving open palm for a couple of frames
-    if (currentGesture !== 'open_palm') {
-      neutralFrames++;
-      if (neutralFrames >= 3) rotateArmed = true;
-    } else {
-      neutralFrames = 0;
     }
 
     // Coordinate-grid continuous control around the calibrated center
@@ -2011,7 +2014,7 @@
     const zy = dy > DEAD_Y ? 1 : dy < -DEAD_Y ? -1 : 0;
     activeZone = { x: zx, y: zy };
 
-    if (gameState === 'playing' && currentGesture === 'fist') {
+    if (gameState === 'playing' && isHandShape()) {
       // Horizontal: continuous auto-repeat right/left when outside center deadzone
       if (zx !== 0) {
         const excess = Math.min(1, (Math.abs(dx) - DEAD_X) / (FULL_X - DEAD_X));
@@ -2046,8 +2049,8 @@
   }
 
   function updateGestureCards(now = performance.now()) {
-    const isMove = currentGesture === 'fist';
-    const isRot = now < rotateFlashUntil || currentGesture === 'open_palm';
+    const isMove = isHandShape();
+    const isRot = now < rotateFlashUntil;
 
     cardMove.classList.toggle('active', isMove);
     cardRotate.classList.toggle('active-rotate', isRot);
@@ -2086,7 +2089,7 @@
     const dzB = cy + dzHalfH;
 
     // 1. Active directional zone translucent highlight (when fist is active or hand is off-center)
-    if (hasHand && currentGesture === 'fist') {
+    if (hasHand && isHandShape()) {
       if (activeZone.x === -1) {
         ctx.fillStyle = 'rgba(73, 230, 221, 0.13)';
         ctx.fillRect(0, 0, dzL, h);
@@ -2124,7 +2127,7 @@
 
     // 4. Neutral center deadzone rectangle
     ctx.save();
-    ctx.strokeStyle = (hasHand && currentGesture === 'fist' && activeZone.x === 0 && activeZone.y === 0)
+    ctx.strokeStyle = (hasHand && isHandShape() && activeZone.x === 0 && activeZone.y === 0)
       ? 'rgba(84, 240, 150, 0.65)'
       : 'rgba(73, 230, 221, 0.34)';
     ctx.lineWidth = 1.1;
@@ -2145,10 +2148,10 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const slowLit = hasHand && currentGesture === 'fist' && activeZone.y === -1;
-    const fastLit = hasHand && currentGesture === 'fist' && activeZone.y === 1;
-    const leftLit = hasHand && currentGesture === 'fist' && activeZone.x === -1;
-    const rightLit = hasHand && currentGesture === 'fist' && activeZone.x === 1;
+    const slowLit = hasHand && isHandShape() && activeZone.y === -1;
+    const fastLit = hasHand && isHandShape() && activeZone.y === 1;
+    const leftLit = hasHand && isHandShape() && activeZone.x === -1;
+    const rightLit = hasHand && isHandShape() && activeZone.x === 1;
 
     ctx.fillStyle = slowLit ? '#ffd063' : 'rgba(200, 225, 220, 0.42)';
     ctx.fillText(tr('▲ SLOW'), cx, 10);
@@ -2206,7 +2209,7 @@
       const by = clampedY - boxSize / 2;
 
       // Bracket & line tint by gesture / active vertical mode
-      const accent = currentGesture === 'fist'
+      const accent = isHandShape()
         ? (activeZone.y === -1 ? '#f5c156' : '#49e6dd')
         : currentGesture === 'open_palm'
           ? '#a6ffda'
@@ -2214,7 +2217,7 @@
 
       // Guide vector line from center crosshair to live hand coordinate dot
       camCtx.save();
-      camCtx.strokeStyle = currentGesture === 'fist'
+      camCtx.strokeStyle = isHandShape()
         ? (activeZone.y === -1 ? 'rgba(245, 193, 86, 0.55)' : 'rgba(73, 230, 221, 0.55)')
         : 'rgba(73, 230, 221, 0.35)';
       camCtx.lineWidth = 1.2;
@@ -2730,19 +2733,13 @@
         if (!handReturnSince) handReturnSince = now;
 
         processHandLandmarks(result.landmarks[0], result.worldLandmarks && result.worldLandmarks[0], now);
-        const label = currentGesture === 'fist'
-          ? (activeZone.y === -1
-              ? 'SLOW'
-              : activeZone.y === 1
-                ? 'FAST DOWN'
-                : activeZone.x === -1
-                  ? 'MOVE LEFT'
-                  : activeZone.x === 1
-                    ? 'MOVE RIGHT'
-                    : 'CENTER')
-          : currentGesture === 'open_palm'
-            ? 'PALM · ROTATE'
-            : 'HAND OK';
+        const label = !isHandShape() ? 'HAND OK'
+          : performance.now() < rotateFlashUntil ? 'PALM · ROTATE'
+          : activeZone.y === -1 ? 'SLOW'
+          : activeZone.y === 1 ? 'FAST DOWN'
+          : activeZone.x === -1 ? 'MOVE LEFT'
+          : activeZone.x === 1 ? 'MOVE RIGHT'
+          : 'CENTER';
         setCamPill(isCalibrating() ? 'HOLD STILL' : label, isCalibrating() ? 'warn' : 'ok');
         if (gameState === 'playing') {
           if (isCalibrating()) updateBezel('HOLD HAND STILL', 'warn');
@@ -2766,6 +2763,7 @@
         updateGestureCards(now);
 
         const missingMs = now - lastHandSeenTime;
+        if (missingMs > 500) lastShape = null;
         smoothCenter = null;
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
           setCamPill('NO HAND', 'warn');
