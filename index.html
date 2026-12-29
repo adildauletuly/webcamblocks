@@ -740,7 +740,7 @@
   <div class="top-bezel">
     <div class="bezel-status">
       <span id="statusLed" class="status-led"></span>
-      <span id="bezelText">READY V5</span>
+      <span id="bezelText">READY V6</span>
     </div>
     <div class="bezel-actions">
       <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)">⏸ Pause</button>
@@ -1610,9 +1610,9 @@
     boardCtx.fillStyle = '#ffffff';
     boardCtx.textAlign = 'center';
     boardCtx.font = `800 ${Math.round(w * 0.085)}px system-ui, sans-serif`;
-    boardCtx.fillText('Hold your fist still', w / 2, h * 0.46);
+    boardCtx.fillText('Fist below your chin', w / 2, h * 0.46);
     boardCtx.font = `600 ${Math.round(w * 0.065)}px system-ui, sans-serif`;
-    boardCtx.fillText('where it feels comfortable', w / 2, h * 0.53);
+    boardCtx.fillText('and hold it still', w / 2, h * 0.53);
     boardCtx.restore();
   }
 
@@ -1709,9 +1709,9 @@
   // Hand travel from the frame center, as a share of the frame (0.5 = the edge).
   // DEAD_* is where movement starts: smaller = less hand travel.
   // FULL_X is where horizontal auto-repeat reaches top speed.
-  const DEAD_X = 0.085;
-  const DEAD_Y = IS_MOBILE ? 0.075 : 0.085;
-  const FULL_X = IS_MOBILE ? 0.19 : 0.245;
+  const DEAD_X = IS_MOBILE ? 0.09 : 0.085;
+  const DEAD_Y = IS_MOBILE ? 0.06 : 0.085;
+  const FULL_X = IS_MOBILE ? 0.2 : 0.245;
 
   // Calibration (phones): the spot where the player holds the hand still becomes
   // the control center, so it can be to the right or left while they look ahead
@@ -1736,15 +1736,20 @@
     return neutral || { x: 0.5, y: 0.5 };
   }
 
-  function calibrate(pos) {
+  function calibrate(pos, gesture) {
+    // Only a hand in the lower half counts, and not an open palm
+    if (pos.y < 0.5 || gesture === 'open_palm') {
+      calibAnchor = null;
+      return;
+    }
     if (!calibAnchor || Math.hypot(pos.x - calibAnchor.x, pos.y - calibAnchor.y) > CALIB_JITTER) {
       calibAnchor = { x: pos.x, y: pos.y };
       calibCount = 0;
     } else if (++calibCount >= CALIB_FRAMES) {
       // Keep room to move in every direction before the hand leaves the frame
       neutral = {
-        x: Math.max(0.22, Math.min(0.78, pos.x)),
-        y: Math.max(0.25, Math.min(0.75, pos.y))
+        x: Math.max(0.2, Math.min(0.8, pos.x)),
+        y: Math.max(0.5, Math.min(0.85, pos.y))
       };
     }
   }
@@ -1829,7 +1834,7 @@
     if (!smoothCenter) {
       smoothCenter = { x: cx, y: cy };
     } else {
-      const alpha = 0.36;
+      const alpha = IS_MOBILE ? 0.5 : 0.36;
       smoothCenter.x += (cx - smoothCenter.x) * alpha;
       smoothCenter.y += (cy - smoothCenter.y) * alpha;
     }
@@ -1844,7 +1849,7 @@
       pendingFrames = 1;
     }
 
-    if (pendingFrames >= 3 && currentGesture !== pendingGesture) {
+    if (pendingFrames >= (IS_MOBILE ? 2 : 3) && currentGesture !== pendingGesture) {
       const prev = currentGesture;
       currentGesture = pendingGesture;
 
@@ -1873,7 +1878,7 @@
     }
 
     // Coordinate-grid continuous control around the calibrated center
-    if (isCalibrating() && gameState === 'playing') calibrate(smoothCenter);
+    if (isCalibrating() && gameState === 'playing') calibrate(smoothCenter, currentGesture);
     const center = getCenter();
     const dx = isCalibrating() ? 0 : smoothCenter.x - center.x;
     const dy = isCalibrating() ? 0 : smoothCenter.y - center.y;
@@ -2328,9 +2333,11 @@
     setCamPill('CAM OFF', '');
   }
 
-  // A hand that fills the frame is often missed. On phones the detector gets
-  // the frame with a margin around it, so a close hand looks smaller to it
-  const PAD = 1.5;
+  // Phones: the hand is held below the chin, so the detector gets only the
+  // lower part of the frame (the hand looks larger to it), plus a margin
+  // so that a hand cut by the frame edge is still found
+  const CROP_TOP = 0.3;  // share of the frame height that is skipped
+  const MARGIN = 0.1;
   const inputCanvas = document.createElement('canvas');
   const inputCtx = inputCanvas.getContext('2d');
 
@@ -2339,26 +2346,30 @@
     const vh = camVideo.videoHeight;
     if (!IS_MOBILE || !vw || !vh) return handLandmarker.detectForVideo(camVideo, now);
 
-    const k = 480 / Math.max(vw, vh);
+    const srcY = Math.round(vh * CROP_TOP);
+    const srcH = vh - srcY;
+    const k = 640 / Math.max(vw, srcH);
     const w = Math.round(vw * k);
-    const h = Math.round(vh * k);
-    const cw = Math.round(w * PAD);
-    const ch = Math.round(h * PAD);
+    const h = Math.round(srcH * k);
+    const padX = Math.round(w * MARGIN);
+    const padY = Math.round(h * MARGIN);
+    const cw = w + padX * 2;
+    const ch = h + padY * 2;
     if (inputCanvas.width !== cw || inputCanvas.height !== ch) {
       inputCanvas.width = cw;
       inputCanvas.height = ch;
     }
     inputCtx.fillStyle = '#000';
     inputCtx.fillRect(0, 0, cw, ch);
-    inputCtx.drawImage(camVideo, (cw - w) / 2, (ch - h) / 2, w, h);
+    inputCtx.drawImage(camVideo, 0, srcY, vw, srcH, padX, padY, w, h);
 
     const result = handLandmarker.detectForVideo(inputCanvas, now);
     // Convert positions back to the coordinates of the original frame
     return {
       worldLandmarks: result.worldLandmarks,
       landmarks: result.landmarks.map(hand => hand.map(p => ({
-        x: (p.x * cw - (cw - w) / 2) / w,
-        y: (p.y * ch - (ch - h) / 2) / h,
+        x: (p.x * cw - padX) / w,
+        y: CROP_TOP + ((p.y * ch - padY) / h) * (1 - CROP_TOP),
         z: p.z
       })))
     };
@@ -2425,7 +2436,8 @@
 
         const missingMs = now - lastHandSeenTime;
         calibAnchor = null;
-        if (missingMs > 1500) resetCalibration();
+        if (missingMs > 4000) resetCalibration();
+        else smoothCenter = null;
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
           setCamPill('NO HAND', 'warn');
           togglePause('hand_lost');
