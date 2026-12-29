@@ -7,31 +7,31 @@
 <title>WebcamBlocks</title>
 <style>
   :root {
-    --bg-outer: #0d0814;
-    --shell-top: #281e36;
-    --shell-mid: #1e152b;
-    --shell-bot: #170f23;
+    --bg-outer: #0e1116;
+    --shell-top: #171b22;
+    --shell-mid: #171b22;
+    --shell-bot: #0e1116;
     --shell-rim: rgba(255, 255, 255, 0.11);
-    --seam-dark: rgba(6, 3, 12, 0.85);
+    --seam-dark: rgba(8, 10, 13, 0.85);
     --seam-light: rgba(255, 255, 255, 0.08);
-    --pink-frame: #f26392;
-    --pink-glow: rgba(242, 99, 146, 0.28);
+    --pink-frame: #2a303a;
+    --pink-glow: rgba(42, 48, 58, 0.28);
     --cyan-frame: #49e6dd;
     --cyan-glow: rgba(73, 230, 221, 0.22);
-    --panel-bg: #221732;
+    --panel-bg: #171b22;
     --panel-border: rgba(255, 255, 255, 0.08);
-    --screen-dark: #090111;
-    --cell-empty: #1b122a;
-    --cell-empty-border: #251a37;
-    --gray-piece: #5b5668;
+    --screen-dark: #080a0d;
+    --cell-empty: #0e1116;
+    --cell-empty-border: #171b22;
+    --gray-piece: #4b5360;
     --gray-piece-hi: rgba(255, 255, 255, 0.14);
     --gray-piece-lo: rgba(0, 0, 0, 0.35);
     --gold-trim: #8d7f3e;
     --gold-trim-hi: #b5a453;
-    --gold-text: #eab846;
-    --orange-brand: #eb7136;
-    --peach-time: #f39a62;
-    --text-muted: #c8bfd6;
+    --gold-text: #f2f4f7;
+    --orange-brand: #49e6dd;
+    --peach-time: #49e6dd;
+    --text-muted: #a3acb9;
   }
 
   * {
@@ -47,7 +47,7 @@
     height: 100%;
     overflow: hidden;
     background:
-      radial-gradient(circle at 50% 20%, #241838 0%, #10091b 55%, #08040e 100%);
+      radial-gradient(circle at 50% 20%, #171b22 0%, #0e1116 55%, #080a0d 100%);
     color: #fff;
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
     display: flex;
@@ -90,7 +90,7 @@
     font-size: clamp(9px, 1.35vh, 11px);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(200, 191, 214, 0.55);
+    color: rgba(163, 172, 185, 0.55);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -104,8 +104,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #554c66;
-    box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+    background: #4b5360;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0,0.6);
     transition: background 0.25s, box-shadow 0.25s;
   }
   .status-led.active {
@@ -113,12 +113,12 @@
     box-shadow: 0 0 7px rgba(73, 230, 221, 0.8);
   }
   .status-led.hand {
-    background: #3ee27f;
-    box-shadow: 0 0 8px rgba(62, 226, 127, 0.9);
+    background: #49e6dd;
+    box-shadow: 0 0 8px rgba(73, 230, 221, 0.9);
   }
   .status-led.warn {
-    background: #f5b942;
-    box-shadow: 0 0 8px rgba(245, 185, 66, 0.85);
+    background: #f2f4f7;
+    box-shadow: 0 0 8px rgba(242, 244, 247, 0.85);
   }
 
   .bezel-actions {
@@ -131,8 +131,8 @@
   .mini-btn {
     appearance: none;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(10, 6, 18, 0.42);
-    color: #d6cee3;
+    background: rgba(8, 10, 13, 0.42);
+    color: #a3acb9;
     border-radius: 999px;
     padding: 2px 8px;
     height: 20px;
@@ -257,7 +257,7 @@
     margin: 0 auto;
     padding: 4px;
     border-radius: 13px;
-    background: linear-gradient(180deg, #10091a 0%, #0d0715 100%);
+    background: linear-gradient(180deg, #0e1116 0%, #0e1116 100%);
     border: 2.5px solid var(--pink-frame);
     box-shadow:
       0 0 14px var(--pink-glow),
@@ -281,7 +281,7 @@
     position: absolute;
     inset: 4px;
     border-radius: 9px;
-    background: rgba(11, 5, 20, 0.84);
+    background: rgba(8, 10, 13, 0.84);
     backdrop-filter: blur(4px);
     container-type: inline-size;
     display: flex;
@@ -314,7 +314,7 @@
   .overlay-sub {
     font-size: clamp(9.5px, 5.8cqi, 12.5px);
     line-height: 1.38;
-    color: #cfc6df;
+    color: #a3acb9;
     margin: 0;
     max-width: 96%;
     overflow-wrap: break-word;
@@ -326,7 +326,7 @@
     justify-content: center;
     gap: clamp(8px, 6cqi, 14px);
     font-size: clamp(9px, 5.2cqi, 11.5px);
-    color: #d7cee6;
+    color: #a3acb9;
     width: 100%;
   }
   .overlay-stats strong {
@@ -396,13 +396,13 @@
     transform: translateY(1px) scale(0.985);
   }
   .game-btn.primary {
-    background: linear-gradient(180deg, #4df0e7 0%, #2bc9c1 100%);
-    color: #082022;
+    background: linear-gradient(180deg, #49e6dd 0%, #49e6dd 100%);
+    color: #49e6dd;
     box-shadow: 0 4px 12px rgba(73, 230, 221, 0.32);
   }
   .game-btn.secondary {
     background: rgba(255, 255, 255, 0.11);
-    color: #f3edf9;
+    color: #f2f4f7;
     border: 1px solid rgba(255, 255, 255, 0.22);
   }
   .game-btn.primary:hover, .game-btn.secondary:hover {
@@ -412,7 +412,7 @@
   .overlay-hint {
     font-size: clamp(8px, 4.8cqi, 10px);
     line-height: 1.32;
-    color: rgba(200, 191, 214, 0.78);
+    color: rgba(163, 172, 185, 0.78);
     margin: 0;
     max-width: 96%;
   }
@@ -451,7 +451,7 @@
 
   .dpad-arm-h, .dpad-arm-v {
     position: absolute;
-    background: linear-gradient(180deg, #322c38 0%, #221e27 100%);
+    background: linear-gradient(180deg, #2a303a 0%, #171b22 100%);
     border: 2.5px solid var(--gold-trim);
     border-radius: 7px;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -2px 3px rgba(0, 0, 0, 0.45);
@@ -474,7 +474,7 @@
     right: 33%;
     top: 33%;
     bottom: 33%;
-    background: radial-gradient(circle at 38% 35%, #2f2a35, #1e1a23);
+    background: radial-gradient(circle at 38% 35%, #2a303a, #0e1116);
     border-radius: 4px;
     pointer-events: none;
     z-index: 2;
@@ -505,7 +505,7 @@
     min-width: 0;
     overflow: hidden;
     border-radius: 16px;
-    background: linear-gradient(180deg, #251936 0%, #1d132b 100%);
+    background: linear-gradient(180deg, #171b22 0%, #171b22 100%);
     border: 1px solid var(--panel-border);
     box-shadow:
       inset 0 2px 6px rgba(0, 0, 0, 0.48),
@@ -568,7 +568,7 @@
     min-width: 0;
     min-height: 0;
     border-radius: 16px;
-    background: linear-gradient(180deg, #251936 0%, #1d132b 100%);
+    background: linear-gradient(180deg, #171b22 0%, #171b22 100%);
     border: 1px solid var(--panel-border);
     box-shadow:
       inset 0 2px 6px rgba(0, 0, 0, 0.45),
@@ -616,19 +616,19 @@
     text-transform: uppercase;
     line-height: 1;
     padding: 1px 6px 0;
-    color: rgba(190, 225, 220, 0.65);
+    color: rgba(73, 230, 221, 0.65);
     pointer-events: none;
   }
-  .cam-pill-status.ok { color: #54f096; }
-  .cam-pill-status.warn { color: #f5c156; }
-  .cam-pill-status.err { color: #f26f96; }
+  .cam-pill-status.ok { color: #49e6dd; }
+  .cam-pill-status.warn { color: #f2f4f7; }
+  .cam-pill-status.err { color: #2a303a; }
 
   /* Bottom move / rotate legend bar */
   .gesture-strip {
     flex: 0 0 29%;
     min-height: 0;
     border-radius: 10px;
-    background: #2b1f3d;
+    background: #2a303a;
     border: 1px solid rgba(255, 255, 255, 0.06);
     display: grid;
     grid-template-columns: 1fr 1px 1fr;
@@ -672,15 +672,15 @@
     transition: fill 0.1s, opacity 0.1s;
   }
   .gesture-icon-svg .dir-arrow.lit {
-    fill: #5efaf0;
+    fill: #49e6dd;
     opacity: 1;
-    filter: drop-shadow(0 0 4px rgba(94, 250, 240, 0.95));
+    filter: drop-shadow(0 0 4px rgba(73, 230, 221, 0.95));
   }
 
   .gesture-label {
     font-size: clamp(8.5px, 1.15vh, 10.5px);
     font-weight: 600;
-    color: #e4ddf0;
+    color: #f2f4f7;
     line-height: 1;
     letter-spacing: 0.02em;
   }
@@ -704,7 +704,7 @@
     padding: 0;
     border-radius: 50%;
     border: 3.5px solid var(--gold-trim);
-    background: radial-gradient(circle at 35% 30%, #3a3242 0%, #241f2a 68%, #18131d 100%);
+    background: radial-gradient(circle at 35% 30%, #2a303a 0%, #171b22 68%, #0e1116 100%);
     box-shadow:
       0 5px 10px rgba(0, 0, 0, 0.6),
       inset 0 2px 3px rgba(255, 255, 255, 0.15),
@@ -726,10 +726,10 @@
   }
 
   /* Full-screen calibration before each game */
-  .setup { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 14, 0.5);
+  .setup { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 13, 0.5);
     padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
   .setup-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; width: min(92%, 410px); height: min(84%, 660px);
-    padding: 14px 12px; border-radius: 20px; background: #1d132b; border: 2px solid var(--cyan-frame); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
+    padding: 14px 12px; border-radius: 20px; background: #171b22; border: 2px solid var(--cyan-frame); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
   .setup-steps { display: flex; gap: 6px; width: 100%; max-width: 420px; }
   .setup-steps span { flex: 1; padding: 5px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); font-size: 12px; color: var(--text-muted); }
   .setup-steps i { font-style: normal; }
@@ -740,7 +740,7 @@
   .setup-icon { font-size: 44px; line-height: 1.1; }
   .setup-text { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; min-height: 2.6em; max-width: 420px; }
   #setupCanvas { flex: 1 1 0; min-height: 0; width: 100%; max-width: 540px; }
-  .setup-bar { width: 100%; max-width: 420px; height: 8px; border-radius: 4px; background: #2b1f3d; overflow: hidden; }
+  .setup-bar { width: 100%; max-width: 420px; height: 8px; border-radius: 4px; background: #2a303a; overflow: hidden; }
   .setup-bar div { height: 100%; width: 0; background: var(--cyan-frame); }
   .setup-actions { display: flex; gap: 10px; width: 100%; max-width: 420px; }
   .setup-actions .game-btn { font-size: 15px; padding: 12px; flex-direction: row; gap: 8px; }
@@ -756,9 +756,33 @@
     .stats-capsule { border-radius: 13px; padding: 6px 4px; }
     .webcam-module { border-radius: 13px; }
   }
+
+  /* Design pass: one accent, fewer parts, bigger targets */
+  .dpad-wrap, .action-btn-wrap, .setup-step { display: none; }
+  .lower-half { grid-template-columns: minmax(0, 24%) minmax(0, 1fr); }
+  .brand .tris, .level-badge, .overlay-title, .setup h2, .stat-value { color: #f2f4f7; }
+  .brand .tris { color: #49e6dd; }
+  .top-bezel { flex-basis: auto; min-height: 52px; }
+  .mini-btn { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 13px; }
+  .overlay-hint, .overlay-sub, .btn-sub, #bezelText, .cam-pill-status, .gesture-label, .stat-label, .setup-steps span { font-size: 13px; }
+  .setup-lang { height: 44px; }
+  .setup-icon { min-height: 72px; color: #49e6dd; }
+  .setup-icon .hand-ico { width: 72px; height: 72px; }
+  .swap { position: relative; display: inline-block; width: 72px; height: 72px; }
+  .swap .hand-ico { position: absolute; inset: 0; animation: swap 1.8s ease-in-out infinite; }
+  .swap .hand-ico + .hand-ico { animation-delay: -0.9s; }
+  @keyframes swap { 0%, 35% { opacity: 1; } 50%, 85% { opacity: 0; } 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .swap .hand-ico { animation: none; } .swap .hand-ico:first-child { opacity: 0; } }
+  .setup-text { min-height: 0; }
+  .game-btn.primary, .game-btn.primary * { color: #0e1116; }
+  .game-btn .btn-sub { font-size: 13px; }
+  .status-led.warn { background: #ffb454; box-shadow: 0 0 8px #ffb454; }
+  .cam-pill-status.warn { color: #ffb454; }
 </style>
 </head>
 <body>
+<!-- Hand icons: Phosphor Icons, MIT License, (c) 2023 Phosphor Icons -->
+
 
 <main class="console" role="application" aria-label="WEBCAMBLOCKS">
   <!-- Top bezel with subtle status LED, Mute & Pause -->
@@ -768,8 +792,8 @@
       <span id="bezelText" data-en="READY">READY</span>
     </div>
     <div class="bezel-actions">
-      <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)" data-en="⏸ Pause">⏸ Pause</button>
-      <button id="muteBtn" class="mini-btn" type="button" title="Sound" data-en="🔊 SFX">🔊 SFX</button>
+      <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)" data-en="Pause">Pause</button>
+      <button id="muteBtn" class="mini-btn" type="button" title="Sound" data-en="SFX">SFX</button>
       <button class="mini-btn lang-btn" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
     </div>
   </div>
@@ -789,46 +813,46 @@
         <!-- T-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" viewBox="0 0 30 20">
-            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- O-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 20">
-            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- L-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 30">
-            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- S-piece (upright, NOT tilted) -->
         <div class="deco-slot">
           <svg class="deco-svg" viewBox="0 0 30 20">
-            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="20" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- L-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 30">
-            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
       </div>
@@ -858,7 +882,7 @@
               </span>
               <span class="btn-sub" data-en="(allow camera)">(allow camera)</span>
             </button>
-            <button id="restartBtn" class="game-btn secondary" type="button" style="display:none;">↻ Restart</button>
+            <button id="restartBtn" class="game-btn secondary" type="button" style="display:none;">Restart</button>
           </div>
           <p id="overlayHint" class="overlay-hint">
             Hand-gesture control only · Auto-pauses if hand leaves frame
@@ -871,37 +895,37 @@
         <!-- L-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 30">
-            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- Z-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" viewBox="0 0 30 20">
-            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- Vertical I-piece (straight, NOT tilted) -->
         <div class="deco-slot">
           <svg class="deco-svg tall" viewBox="0 0 10 40">
-            <rect x="0.5" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0.5" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0.5" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="0.5" y="30" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="30" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
         <!-- Z-piece -->
         <div class="deco-slot">
           <svg class="deco-svg" viewBox="0 0 30 20">
-            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
-            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255, 255, 255,0.12)" stroke-width="0.6"/>
           </svg>
         </div>
       </div>
@@ -961,16 +985,7 @@
             <!-- Down arrow -->
             <path id="arrowDown" class="dir-arrow" d="M30.5 25V30.5H27.5L32 35L36.5 30.5H33.5V25H30.5Z"/>
             <!-- Cyan clenched fist -->
-            <g transform="translate(21,3)">
-              <rect x="2" y="8" width="18" height="12" rx="4.5" fill="#49e6dd"/>
-              <!-- Curled fingers bumps -->
-              <rect x="2.3" y="4.5" width="4" height="7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
-              <rect x="6.5" y="3.5" width="4" height="8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
-              <rect x="10.8" y="3.8" width="4" height="7.7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
-              <rect x="15" y="5.2" width="4" height="6.8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
-              <!-- Thumb tucked across -->
-              <path d="M4.5 12.2C7.8 11.4 11.8 11.8 13.8 13.5" stroke="#2b1f3d" stroke-width="1.3" stroke-linecap="round" fill="none"/>
-            </g>
+            <g transform="translate(21,3)"><path transform="scale(0.0859)" fill="#49e6dd" d="M200,80H184V64a32,32,0,0,0-56-21.13A32,32,0,0,0,72.21,60.42,32,32,0,0,0,24,88v40a104,104,0,0,0,208,0V112A32,32,0,0,0,200,80ZM152,48a16,16,0,0,1,16,16V80H136V64A16,16,0,0,1,152,48ZM88,64a16,16,0,0,1,32,0v40a16,16,0,0,1-32,0ZM40,88a16,16,0,0,1,32,0v16a16,16,0,0,1-32,0Zm176,40a88,88,0,0,1-175.92,3.75A31.93,31.93,0,0,0,80,125.13a31.93,31.93,0,0,0,44.58,3.35,32.21,32.21,0,0,0,11.8,11.44A47.88,47.88,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,0-16H152a16,16,0,0,1-16-16V96h64a16,16,0,0,1,16,16Z"/></g>
           </svg>
           <span class="gesture-label" data-en="move">move</span>
         </div>
@@ -985,20 +1000,7 @@
                   fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
             <path d="M38.2 3.1L43.5 6.8L37.4 9.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Cyan wide-open 5-finger splayed hand -->
-            <g transform="translate(32,18.2) scale(0.76) translate(-11.2,-11.2)" fill="#49e6dd">
-              <!-- Palm -->
-              <path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/>
-              <!-- Thumb (left, splayed out) -->
-              <rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/>
-              <!-- Index -->
-              <rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/>
-              <!-- Middle -->
-              <rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/>
-              <!-- Ring -->
-              <rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/>
-              <!-- Pinky -->
-              <rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/>
-            </g>
+            <g transform="translate(32,18.2) scale(0.76) translate(-11.2,-11.2)" fill="#49e6dd"><path transform="scale(0.0859)" fill="#49e6dd" d="M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z"/></g>
           </svg>
           <span class="gesture-label" data-en="rotate">rotate</span>
         </div>
@@ -1027,8 +1029,8 @@
   <canvas id="setupCanvas"></canvas>
   <div class="setup-bar"><div id="setupFill"></div></div>
   <div class="setup-actions">
-    <button id="setupRedo" class="game-btn secondary" type="button" data-en="↻ Redo">↻ Redo</button>
-    <button id="setupOk" class="game-btn secondary" type="button"><svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true" fill="#49e6dd"><path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/><rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/><rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/><rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/><rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/><rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/></svg> OK</button>
+    <button id="setupRedo" class="game-btn secondary" type="button" data-en="Redo">Redo</button>
+    <button id="setupOk" class="game-btn secondary" type="button"><svg class="hand-ico " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z"/></svg> OK</button>
   </div>
  </div>
 </div>
@@ -1064,10 +1066,10 @@
  "HAND OK": "ЕСТЬ",
  "▲ SLOW": "▲ ТИШЕ",
  "▼ DOWN": "▼ ВНИЗ",
- "⏸ Pause": "⏸ Пауза",
- "▶ Play": "▶ Играть",
- "🔊 SFX": "🔊 Звук",
- "🔇 Mute": "🔇 Тихо",
+ "Pause": "Пауза",
+ "Play": "Играть",
+ "SFX": "Звук",
+ "Mute": "Тихо",
  "Level": "Уровень",
  "Score": "Счёт",
  "Time": "Время",
@@ -1076,11 +1078,11 @@
  "rotate": "поворот",
  "Play with camera": "Играть с камерой",
  "(allow camera)": "(разрешите камеру)",
- "▶ Resume": "▶ Продолжить",
- "↻ Restart": "↻ Заново",
- "↻ Play again": "↻ Ещё раз",
+ "Resume": "Продолжить",
+ "Restart": "Заново",
+ "Play again": "Ещё раз",
  "(camera)": "(камера)",
- "↻ Retry camera": "↻ Повторить",
+ "Retry camera": "Повторить",
  "Starting camera...": "Запуск камеры...",
  "please wait": "подождите",
  "Fist or palm: left and right move, up slows, down drops.<br>Fist → palm rotates.": "Кулак или ладонь: влево и вправо двигают, вверх тормозит, вниз ускоряет.<br>Поворот: кулак → ладонь.",
@@ -1103,15 +1105,15 @@
  "Test": "Проверка",
  "fist here": "кулак сюда",
  "lower your fist": "опустите кулак",
- "↻ Redo": "↻ Заново",
+ "Redo": "Заново",
  "Test it: make a fist and move it around": "Проверка: сожмите кулак и подвигайте им",
- "⬅️ left": "⬅️ влево",
- "➡️ right": "➡️ вправо",
- "⬆️ up": "⬆️ вверх",
- "⬇️ down": "⬇️ вниз",
- "🚩 center": "🚩 центр",
+ "left": "влево",
+ "right": "вправо",
+ "up": "вверх",
+ "down": "вниз",
+ "center": "центр",
  ". All good? Show your palm to start": ". Всё верно? Покажите ладонь, и игра начнётся",
- "👀 No hand in view. ": "👀 Руки не видно. ",
+ "No hand in view. ": "Руки не видно. ",
  "Step": "Шаг",
  "of": "из",
  "keep your fist below this line": "кулак держите ниже этой линии",
@@ -1120,7 +1122,7 @@
  "open palm = fix": "ладонь = закрепить",
  "Show your fist below your chin, where it is comfortable": "Покажите кулак ниже подбородка, где удобно",
  "Show your fist where it is comfortable": "Покажите кулак там, где удобно",
- "The lines follow your fist. Open your palm to fix the center there": "Линии идут за кулаком. Раскройте ладонь, чтобы закрепить центр"
+ "The lines follow your fist. Open your palm (side view works too) to fix the center": "Линии идут за кулаком. Раскройте ладонь (можно боком), чтобы закрепить центр"
 };
   let lang = 'ru';
   try { if (localStorage.getItem('handytris-lang') === 'en') lang = 'en'; } catch (e) { /* storage blocked */ }
@@ -1491,9 +1493,9 @@
       overlayTitle.className = 'overlay-title';
       overlaySub.textContent = tr(message || 'Game is paused.');
       overlayStats.style.display = 'none';
-      setBtnLabel(startCamBtn, '▶ Resume');
+      setBtnLabel(startCamBtn, 'Resume');
       startCamBtn.style.display = 'flex';
-      setBtnLabel(restartBtn, '↻ Restart');
+      setBtnLabel(restartBtn, 'Restart');
       restartBtn.style.display = 'flex';
       overlayHint.textContent = tr(pauseReason === 'hand_lost'
         ? 'Show your hand to auto-resume'
@@ -1506,7 +1508,7 @@
       finalScore.textContent = score.toLocaleString('en-US');
       finalLevel.textContent = level;
       finalTime.textContent = formatTime(elapsedMs);
-      setBtnLabel(startCamBtn, '↻ Play again', '(camera)', false);
+      setBtnLabel(startCamBtn, 'Play again', '(camera)', false);
       startCamBtn.style.display = 'flex';
       restartBtn.style.display = 'none';
       overlayHint.textContent = tr('Keep your hand inside the camera frame');
@@ -1515,7 +1517,7 @@
       overlayTitle.className = 'overlay-title pink';
       overlaySub.textContent = tr(message);
       overlayStats.style.display = 'none';
-      setBtnLabel(startCamBtn, '↻ Retry camera', '(allow camera)', false);
+      setBtnLabel(startCamBtn, 'Retry camera', '(allow camera)', false);
       startCamBtn.style.display = 'flex';
       restartBtn.style.display = 'none';
       overlayHint.textContent = tr('Open via http://localhost or https:// for webcam access');
@@ -1548,7 +1550,7 @@
     lastShape = null;
     gameState = 'playing';
     pauseReason = null;
-    setText(pauseBtn, '⏸ Pause');
+    setText(pauseBtn, 'Pause');
     setOverlay('hidden');
     updateBezel(useCamera ? 'CAM ACTIVE' : 'KEY MODE', useCamera ? 'active' : '');
     if (!useCamera) {
@@ -1561,7 +1563,7 @@
     if (gameState === 'playing') {
       gameState = 'paused';
       pauseReason = reason;
-      setText(pauseBtn, '▶ Play');
+      setText(pauseBtn, 'Play');
       softDropActive = false;
       slowDropActive = false;
       sfx.pause();
@@ -1575,7 +1577,7 @@
     } else if (gameState === 'paused') {
       gameState = 'playing';
       pauseReason = null;
-      setText(pauseBtn, '⏸ Pause');
+      setText(pauseBtn, 'Pause');
       sfx.resume();
       setOverlay('hidden');
       updateBezel(cameraMode ? 'CAM ACTIVE' : 'KEY MODE', cameraMode ? 'active' : '');
@@ -1664,11 +1666,11 @@
     ctx.fill();
 
     // Subtle molded highlight & bottom shadow for crisp tactile block look
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillStyle = 'rgba(255, 255, 255,0.18)';
     roundRectPath(ctx, bx + bs * 0.09, by + bs * 0.07, bs * 0.82, bs * 0.24, r * 0.5);
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillStyle = 'rgba(0, 0, 0,0.18)';
     roundRectPath(ctx, bx + bs * 0.08, by + bs * 0.72, bs * 0.84, bs * 0.2, r * 0.45);
     ctx.fill();
   }
@@ -1678,7 +1680,7 @@
     const h = boardCanvas.clientHeight;
     if (!w || !h) return;
 
-    boardCtx.fillStyle = '#0e0817';
+    boardCtx.fillStyle = '#0e1116';
     boardCtx.fillRect(0, 0, w, h);
 
     const cellW = w / COLS;
@@ -1691,7 +1693,7 @@
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const gap = Math.max(1, cell * 0.055);
-        boardCtx.fillStyle = '#191128';
+        boardCtx.fillStyle = '#0e1116';
         roundRectPath(boardCtx, offX + c * cell + gap, offY + r * cell + gap, cell - gap * 2, cell - gap * 2, Math.max(2, cell * 0.18));
         boardCtx.fill();
       }
@@ -1775,7 +1777,7 @@
 
   /* =========================================================
      4. MediaPipe Hand Landmarker & Gesture Controller
-        - Pure black background (#090111) + compact green skeleton
+        - Pure black background (#080a0d) + compact green skeleton
         - Fist (move): relative anchor drag left/right/down
         - Open Palm (rotate): 1x rotation with debounce latch
         - Auto-pause if hand missing > 1.5s in camera mode
@@ -2089,7 +2091,7 @@
         ctx.fillRect(dzR, 0, w - dzR, h);
       }
       if (activeZone.y === -1) {
-        ctx.fillStyle = 'rgba(245, 193, 86, 0.14)';
+        ctx.fillStyle = 'rgba(242, 244, 247, 0.14)';
         ctx.fillRect(0, 0, w, dzT);
       } else if (activeZone.y === 1) {
         ctx.fillStyle = 'rgba(73, 230, 221, 0.14)';
@@ -2119,7 +2121,7 @@
     // 4. Neutral center deadzone rectangle
     ctx.save();
     ctx.strokeStyle = (hasHand && isHandShape() && activeZone.x === 0 && activeZone.y === 0)
-      ? 'rgba(84, 240, 150, 0.65)'
+      ? 'rgba(73, 230, 221, 0.65)'
       : 'rgba(73, 230, 221, 0.34)';
     ctx.lineWidth = 1.1;
     ctx.setLineDash([3, 3]);
@@ -2144,18 +2146,18 @@
     const leftLit = hasHand && isHandShape() && activeZone.x === -1;
     const rightLit = hasHand && isHandShape() && activeZone.x === 1;
 
-    ctx.fillStyle = slowLit ? '#ffd063' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillStyle = slowLit ? '#f2f4f7' : 'rgba(200, 225, 220, 0.42)';
     ctx.fillText(tr('▲ SLOW'), cx, 10);
 
-    ctx.fillStyle = fastLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillStyle = fastLit ? '#49e6dd' : 'rgba(200, 225, 220, 0.42)';
     ctx.fillText(tr('▼ DOWN'), cx, h - 9);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = leftLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillStyle = leftLit ? '#49e6dd' : 'rgba(200, 225, 220, 0.42)';
     ctx.fillText('◄', 6, cy);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = rightLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillStyle = rightLit ? '#49e6dd' : 'rgba(200, 225, 220, 0.42)';
     ctx.fillText('►', w - 6, cy);
     ctx.restore();
   }
@@ -2166,7 +2168,7 @@
     if (!w || !h) return;
 
     // Pure dark purple-black screen (strictly matching approved v7 mockup)
-    camCtx.fillStyle = '#090111';
+    camCtx.fillStyle = '#080a0d';
     camCtx.fillRect(0, 0, w, h);
 
     // Draw coordinate grid + center crosshair + SLOW/DOWN/L/R zones
@@ -2201,15 +2203,15 @@
 
       // Bracket & line tint by gesture / active vertical mode
       const accent = isHandShape()
-        ? (activeZone.y === -1 ? '#f5c156' : '#49e6dd')
+        ? (activeZone.y === -1 ? '#f2f4f7' : '#49e6dd')
         : currentGesture === 'open_palm'
-          ? '#a6ffda'
+          ? '#49e6dd'
           : '#49e6dd';
 
       // Guide vector line from center crosshair to live hand coordinate dot
       camCtx.save();
       camCtx.strokeStyle = isHandShape()
-        ? (activeZone.y === -1 ? 'rgba(245, 193, 86, 0.55)' : 'rgba(73, 230, 221, 0.55)')
+        ? (activeZone.y === -1 ? 'rgba(242, 244, 247, 0.55)' : 'rgba(73, 230, 221, 0.55)')
         : 'rgba(73, 230, 221, 0.35)';
       camCtx.lineWidth = 1.2;
       camCtx.setLineDash([2.5, 2.5]);
@@ -2242,7 +2244,7 @@
         const py = toSY(landmarks[i]);
         camCtx.beginPath();
         if (i === 0) {
-          camCtx.fillStyle = '#effff6';
+          camCtx.fillStyle = '#49e6dd';
           camCtx.arc(px, py, 2.5, 0, Math.PI * 2);
         } else {
           camCtx.fillStyle = accent;
@@ -2286,7 +2288,7 @@
 
       for (let i = 0; i < IDLE_HAND.length; i++) {
         camCtx.beginPath();
-        camCtx.fillStyle = i === 0 ? '#effff6' : '#49e6dd';
+        camCtx.fillStyle = i === 0 ? '#49e6dd' : '#49e6dd';
         camCtx.arc(sx(IDLE_HAND[i][0]), sy(IDLE_HAND[i][1]), i === 0 ? 2.5 : 1.35, 0, Math.PI * 2);
         camCtx.fill();
       }
@@ -2533,11 +2535,10 @@
       startNewGame(true);
     }
   }
-
-  const SIDE_PALM_SVG = '<svg width="24" height="46" viewBox="0 0 24 46" role="img" aria-label="Palm from the side" style="vertical-align:middle">' +
-    '<path fill="#49e6dd" d="M9 45V33L4 27C2 24 5 21 8 24L9 25V5C9 0 16 0 16 5V45Z"/></svg>';
-  const FIST = '<svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="8" width="18" height="12" rx="4.5" fill="#49e6dd"/><rect x="2.3" y="4.5" width="4" height="7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><rect x="6.5" y="3.5" width="4" height="8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><rect x="10.8" y="3.8" width="4" height="7.7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><rect x="15" y="5.2" width="4" height="6.8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/><path d="M4.5 12.2C7.8 11.4 11.8 11.8 13.8 13.5" stroke="#2b1f3d" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>';
-  const PALMS = '<svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true" fill="#49e6dd"><path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/><rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/><rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/><rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/><rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/><rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/></svg> / ' + SIDE_PALM_SVG;
+  const FIST = '<svg class="hand-ico " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,80H184V64a32,32,0,0,0-56-21.13A32,32,0,0,0,72.21,60.42,32,32,0,0,0,24,88v40a104,104,0,0,0,208,0V112A32,32,0,0,0,200,80ZM152,48a16,16,0,0,1,16,16V80H136V64A16,16,0,0,1,152,48ZM88,64a16,16,0,0,1,32,0v40a16,16,0,0,1-32,0ZM40,88a16,16,0,0,1,32,0v16a16,16,0,0,1-32,0Zm176,40a88,88,0,0,1-175.92,3.75A31.93,31.93,0,0,0,80,125.13a31.93,31.93,0,0,0,44.58,3.35,32.21,32.21,0,0,0,11.8,11.44A47.88,47.88,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,0-16H152a16,16,0,0,1-16-16V96h64a16,16,0,0,1,16,16Z"/></svg>';
+  const PALM = '<svg class="hand-ico " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z"/></svg>';
+  // Step 2 shows the fist turning into a palm
+  const TO_PALM = '<span class="swap">' + FIST + PALM + '</span>';
 
   const fistImage = new Image();
   fistImage.src = 'data:image/svg+xml,' + encodeURIComponent(FIST.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" '));
@@ -2567,22 +2568,22 @@
       ? tr('Show your fist below your chin, where it is comfortable')
       : tr('Show your fist where it is comfortable');
     if (setup.step === 2) {
-      icon = FIST + ' → ' + PALMS;
-      text = tr('The lines follow your fist. Open your palm to fix the center there');
+      icon = TO_PALM;
+      text = tr('The lines follow your fist. Open your palm (side view works too) to fix the center');
     } else if (setup.step === 3) {
       if (!setup.sawFist) {
         text = tr('Test it: make a fist and move it around');
       } else {
         const dirs = [];
         if (currentGesture === 'fist') {
-          if (activeZone.x) dirs.push(activeZone.x < 0 ? tr('⬅️ left') : tr('➡️ right'));
-          if (activeZone.y) dirs.push(activeZone.y < 0 ? tr('⬆️ up') : tr('⬇️ down'));
+          if (activeZone.x) dirs.push(activeZone.x < 0 ? tr('left') : tr('right'));
+          if (activeZone.y) dirs.push(activeZone.y < 0 ? tr('up') : tr('down'));
         }
-        icon = FIST + ' → ' + PALMS;
-        text = (dirs.join(', ') || tr('🚩 center')) + tr('. All good? Show your palm to start');
+        icon = PALM;
+        text = (dirs.join(', ') || tr('center')) + tr('. All good? Show your palm to start');
       }
     }
-    if (!screenHand) text = tr('👀 No hand in view. ') + text;
+    if (!screenHand) text = tr('No hand in view. ') + text;
 
     document.getElementById('setupStep').textContent = `${tr('Step')} ${setup.step} ${tr('of')} 3`;
     document.querySelectorAll('.setup-steps span').forEach((el, i) => el.classList.toggle('on', i === setup.step - 1));
@@ -2647,7 +2648,7 @@
       c.lineWidth = 4;
       c.beginPath(); c.arc(sx, sy, 34, 0, Math.PI * 2); c.stroke();
       if (setup.palmSince) { // ring fills while the palm is held
-        c.strokeStyle = '#54f096';
+        c.strokeStyle = '#49e6dd';
         c.lineWidth = 7;
         const done = Math.min(1, (performance.now() - setup.palmSince) / PALM_HOLD_MS);
         c.beginPath(); c.arc(sx, sy, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * done); c.stroke();
@@ -2675,13 +2676,13 @@
     if (neutral) {
       const nx = x0 + neutral.x * dw;
       const ny = y0 + neutral.y * dh;
-      c.strokeStyle = '#54f096';
+      c.strokeStyle = '#49e6dd';
       c.lineWidth = 2;
       c.strokeRect(nx - DEAD_X * dw, ny - DEAD_Y * dh, DEAD_X * dw * 2, DEAD_Y * dh * 2);
       c.font = '30px system-ui, sans-serif';
       c.textAlign = 'left';
-      c.fillText('🚩', nx - 6, ny);
-      c.fillStyle = '#54f096';
+      
+      c.fillStyle = '#49e6dd';
       c.beginPath(); c.arc(nx, ny, 5, 0, Math.PI * 2); c.fill();
     }
   }
@@ -2792,7 +2793,7 @@
   muteBtn.addEventListener('click', () => {
     sfx.unlock();
     const m = sfx.toggleMute();
-    setText(muteBtn, m ? '🔇 Mute' : '🔊 SFX');
+    setText(muteBtn, m ? 'Mute' : 'SFX');
   });
 
   // Only P / Escape pause shortcut (classic D-pad, round button & arrow keys are disabled)
