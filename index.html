@@ -740,7 +740,7 @@
   <div class="top-bezel">
     <div class="bezel-status">
       <span id="statusLed" class="status-led"></span>
-      <span id="bezelText">READY</span>
+      <span id="bezelText">READY V5</span>
     </div>
     <div class="bezel-actions">
       <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)">⏸ Pause</button>
@@ -1702,7 +1702,7 @@
   let handReturnSince = 0;
 
   const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+    (navigator.maxTouchPoints > 1 && window.matchMedia('(pointer: coarse)').matches); // iPad, desktop-site mode
 
   // Coordinate-grid control constants (mirrored hand coords 0..1 around center 0.5, 0.5)
   const GRID_GAIN = 1.65;
@@ -1716,7 +1716,7 @@
   // Calibration (phones): the spot where the player holds the hand still becomes
   // the control center, so it can be to the right or left while they look ahead
   const CALIB_FRAMES = 14; // about 0.7 s of detections
-  const CALIB_JITTER = 0.05;
+  const CALIB_JITTER = 0.09; // a close hand shakes more in frame units
   let neutral = null;      // { x, y } once calibrated
   let calibAnchor = null;
   let calibCount = 0;
@@ -1788,57 +1788,30 @@
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
-  function classifyGesture(lm) {
-    const wrist = lm[0];
-    const palmSize = Math.max(0.06, dist2(wrist, lm[9]));
-
-    // Finger tip / PIP ratios relative to wrist (scale-invariant)
-    const fingerPairs = [
-      [8, 6],   // index
-      [12, 10], // middle
-      [16, 14], // ring
-      [20, 18]  // pinky
-    ];
-
-    let extendedCount = 0;
-    let curledCount = 0;
-    let tipDistSum = 0;
-
-    for (const [tipIdx, pipIdx] of fingerPairs) {
-      const tipD = dist2(lm[tipIdx], wrist);
-      const pipD = dist2(lm[pipIdx], wrist);
-      tipDistSum += tipD;
-      const ratio = tipD / Math.max(0.001, pipD);
-      if (ratio > 1.15 && tipD > palmSize * 1.12) {
-        extendedCount++;
-      } else if (ratio < 1.04 || tipD < palmSize * 1.02) {
-        curledCount++;
-      }
-    }
-
-    // Thumb check
-    const thumbExt = dist2(lm[4], lm[17]) > dist2(lm[3], lm[17]) * 1.08 && dist2(lm[4], lm[5]) > palmSize * 0.42;
-
-    // Spread check between adjacent fingertips for wide-open splayed 5-finger palm
-    const s1 = dist2(lm[4], lm[8]);
-    const s2 = dist2(lm[8], lm[12]);
-    const s3 = dist2(lm[12], lm[16]);
-    const s4 = dist2(lm[16], lm[20]);
-    const avgSpread = (s1 + s2 + s3 + s4) / 4;
-
-    if (extendedCount === 4 && thumbExt && avgSpread > palmSize * 0.25) {
-      return { gesture: 'open_palm', palmSize };
-    }
-
-    const avgTip = tipDistSum / 4;
-    if (curledCount >= 3 && avgTip < palmSize * 1.08) {
-      return { gesture: 'fist', palmSize };
-    }
-
-    return { gesture: 'none', palmSize };
+  function dist3(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
   }
 
-  function processHandLandmarks(rawLm, now) {
+  // Uses 3D joint positions, so the hand can face the camera with the palm,
+  // the back or the side. Each finger is judged by how straight it is:
+  // knuckle-to-tip distance / length along the joints (1 = fully straight)
+  function classifyGesture(lm) {
+    let extended = 0;
+    let curled = 0;
+    for (const base of [5, 9, 13, 17]) { // index, middle, ring, pinky
+      const length = dist3(lm[base], lm[base + 1]) +
+        dist3(lm[base + 1], lm[base + 2]) +
+        dist3(lm[base + 2], lm[base + 3]);
+      const straight = dist3(lm[base], lm[base + 3]) / Math.max(0.0001, length);
+      if (straight > 0.88) extended++;
+      else if (straight < 0.72) curled++;
+    }
+    if (extended >= 3 && curled === 0) return 'open_palm';
+    if (curled >= 3) return 'fist';
+    return 'none';
+  }
+
+  function processHandLandmarks(rawLm, worldLm, now) {
     // Mirror horizontally so moving your hand right -> right on screen
     const lm = rawLm.map(p => ({ x: 1 - p.x, y: p.y, z: p.z }));
     // Phones deliver portrait frames. Rescale x so hand proportions match
@@ -1861,7 +1834,7 @@
       smoothCenter.y += (cy - smoothCenter.y) * alpha;
     }
 
-    const { gesture, palmSize } = classifyGesture(shape);
+    const gesture = classifyGesture(worldLm || shape);
 
     // Debounce / hysteresis: require 3 consecutive frames to switch gesture
     if (gesture === pendingGesture) {
@@ -2229,9 +2202,9 @@
       },
       runningMode: 'VIDEO',
       numHands: 1,
-      minHandDetectionConfidence: IS_MOBILE ? 0.4 : 0.55,
-      minHandPresenceConfidence: 0.5,
-      minTrackingConfidence: 0.5
+      minHandDetectionConfidence: IS_MOBILE ? 0.3 : 0.55,
+      minHandPresenceConfidence: IS_MOBILE ? 0.3 : 0.5,
+      minTrackingConfidence: IS_MOBILE ? 0.3 : 0.5
     });
   }
 
@@ -2355,6 +2328,42 @@
     setCamPill('CAM OFF', '');
   }
 
+  // A hand that fills the frame is often missed. On phones the detector gets
+  // the frame with a margin around it, so a close hand looks smaller to it
+  const PAD = 1.5;
+  const inputCanvas = document.createElement('canvas');
+  const inputCtx = inputCanvas.getContext('2d');
+
+  function detectHand(now) {
+    const vw = camVideo.videoWidth;
+    const vh = camVideo.videoHeight;
+    if (!IS_MOBILE || !vw || !vh) return handLandmarker.detectForVideo(camVideo, now);
+
+    const k = 480 / Math.max(vw, vh);
+    const w = Math.round(vw * k);
+    const h = Math.round(vh * k);
+    const cw = Math.round(w * PAD);
+    const ch = Math.round(h * PAD);
+    if (inputCanvas.width !== cw || inputCanvas.height !== ch) {
+      inputCanvas.width = cw;
+      inputCanvas.height = ch;
+    }
+    inputCtx.fillStyle = '#000';
+    inputCtx.fillRect(0, 0, cw, ch);
+    inputCtx.drawImage(camVideo, (cw - w) / 2, (ch - h) / 2, w, h);
+
+    const result = handLandmarker.detectForVideo(inputCanvas, now);
+    // Convert positions back to the coordinates of the original frame
+    return {
+      worldLandmarks: result.worldLandmarks,
+      landmarks: result.landmarks.map(hand => hand.map(p => ({
+        x: (p.x * cw - (cw - w) / 2) / w,
+        y: (p.y * ch - (ch - h) / 2) / h,
+        z: p.z
+      })))
+    };
+  }
+
   function runHandDetection(now) {
     if (!camRunning || !handLandmarker || camVideo.readyState < 2) {
       drawCamView(null, 'idle');
@@ -2367,7 +2376,7 @@
       lastVideoTime = camVideo.currentTime;
       let result;
       try {
-        result = handLandmarker.detectForVideo(camVideo, now);
+        result = detectHand(now);
       } catch (err) {
         console.error('Detection failed:', err);
         if (usingGpu) switchToCpu();
@@ -2379,7 +2388,7 @@
         lastHandSeenTime = now;
         if (!handReturnSince) handReturnSince = now;
 
-        processHandLandmarks(result.landmarks[0], now);
+        processHandLandmarks(result.landmarks[0], result.worldLandmarks && result.worldLandmarks[0], now);
         const label = currentGesture === 'fist'
           ? (activeZone.y === -1
               ? 'SLOW'
