@@ -724,6 +724,20 @@
     box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1);
   }
 
+  /* Full-screen calibration before each game */
+  .setup { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: #10091b; }
+  .setup[hidden] { display: none; }
+  .setup h2 { margin: 0; font-size: 20px; color: var(--gold-text); }
+  .setup-step { font-size: 12px; color: var(--text-muted); }
+  .setup-icon { font-size: 44px; line-height: 1.1; }
+  .setup-text { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; min-height: 2.6em; max-width: 420px; }
+  #setupCanvas { flex: 1 1 0; min-height: 0; width: 100%; max-width: 540px; }
+  .setup-bar { width: 100%; max-width: 420px; height: 8px; border-radius: 4px; background: #2b1f3d; overflow: hidden; }
+  .setup-bar div { height: 100%; width: 0; background: var(--cyan-frame); }
+  .setup-actions { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+  .setup-actions .game-btn { font-size: 15px; padding: 12px; }
+
   /* Compact phones tweak */
   @media (max-width: 390px) {
     .console { border-radius: 0; width: 100vw; height: 100dvh; }
@@ -740,7 +754,7 @@
   <div class="top-bezel">
     <div class="bezel-status">
       <span id="statusLed" class="status-led"></span>
-      <span id="bezelText">READY V6</span>
+      <span id="bezelText">READY V7</span>
     </div>
     <div class="bezel-actions">
       <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)">⏸ Pause</button>
@@ -986,6 +1000,19 @@
     </div>
   </section>
 </main>
+
+<div id="setup" class="setup" hidden>
+  <h2>Калибровка камеры</h2>
+  <div id="setupStep" class="setup-step"></div>
+  <div id="setupIcon" class="setup-icon" aria-hidden="true"></div>
+  <p id="setupText" class="setup-text" aria-live="polite"></p>
+  <canvas id="setupCanvas"></canvas>
+  <div class="setup-bar"><div id="setupFill"></div></div>
+  <div class="setup-actions">
+    <button id="setupRedo" class="game-btn secondary" type="button">↻ Заново</button>
+    <button id="setupOk" class="game-btn primary" type="button">✋ ОК</button>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -1407,7 +1434,6 @@
   function startNewGame(useCamera) {
     sfx.unlock();
     cameraMode = useCamera;
-    resetCalibration();
     resetGameState();
     gameState = 'playing';
     pauseReason = null;
@@ -1601,21 +1627,6 @@
     }
   }
 
-  function drawCalibrationHint() {
-    const w = boardCanvas.clientWidth;
-    const h = boardCanvas.clientHeight;
-    boardCtx.save();
-    boardCtx.fillStyle = 'rgba(11, 5, 20, 0.85)';
-    boardCtx.fillRect(0, h * 0.38, w, h * 0.2);
-    boardCtx.fillStyle = '#ffffff';
-    boardCtx.textAlign = 'center';
-    boardCtx.font = `800 ${Math.round(w * 0.085)}px system-ui, sans-serif`;
-    boardCtx.fillText('Fist below your chin', w / 2, h * 0.46);
-    boardCtx.font = `600 ${Math.round(w * 0.065)}px system-ui, sans-serif`;
-    boardCtx.fillText('and hold it still', w / 2, h * 0.53);
-    boardCtx.restore();
-  }
-
   function drawNext() {
     const w = nextCanvas.clientWidth;
     const h = nextCanvas.clientHeight;
@@ -1722,7 +1733,7 @@
   let calibCount = 0;
 
   function isCalibrating() {
-    return IS_MOBILE && cameraMode && !neutral;
+    return setup !== null && setup.step === 1;
   }
 
   function resetCalibration() {
@@ -1738,7 +1749,7 @@
 
   function calibrate(pos, gesture) {
     // Only a hand in the lower half counts, and not an open palm
-    if (pos.y < 0.5 || gesture === 'open_palm') {
+    if ((IS_MOBILE && pos.y < 0.5) || gesture === 'open_palm') {
       calibAnchor = null;
       return;
     }
@@ -1749,7 +1760,7 @@
       // Keep room to move in every direction before the hand leaves the frame
       neutral = {
         x: Math.max(0.2, Math.min(0.8, pos.x)),
-        y: Math.max(0.5, Math.min(0.85, pos.y))
+        y: Math.max(IS_MOBILE ? 0.5 : 0.3, Math.min(IS_MOBILE ? 0.85 : 0.75, pos.y))
       };
     }
   }
@@ -1819,6 +1830,7 @@
   function processHandLandmarks(rawLm, worldLm, now) {
     // Mirror horizontally so moving your hand right -> right on screen
     const lm = rawLm.map(p => ({ x: 1 - p.x, y: p.y, z: p.z }));
+    screenHand = lm;
     // Phones deliver portrait frames. Rescale x so hand proportions match
     // the 4:3 desktop frames the gesture thresholds were tuned on
     const fixX = camVideo.videoHeight
@@ -1878,7 +1890,7 @@
     }
 
     // Coordinate-grid continuous control around the calibrated center
-    if (isCalibrating() && gameState === 'playing') calibrate(smoothCenter, currentGesture);
+    if (isCalibrating()) calibrate(smoothCenter, currentGesture);
     const center = getCenter();
     const dx = isCalibrating() ? 0 : smoothCenter.x - center.x;
     const dy = isCalibrating() ? 0 : smoothCenter.y - center.y;
@@ -2304,7 +2316,7 @@
       lastHandSeenTime = performance.now();
       handReturnSince = 0;
       setCamPill('SHOW HAND', 'warn');
-      startNewGame(true);
+      openSetup();
     } catch (err) {
       console.error('Camera / MediaPipe error:', err);
       stopCamera();
@@ -2325,6 +2337,7 @@
 
   function stopCamera() {
     camRunning = false;
+    closeSetup();
     if (camStream) {
       camStream.getTracks().forEach(t => t.stop());
       camStream = null;
@@ -2374,6 +2387,158 @@
       })))
     };
   }
+
+  /* Setup: 1) hold a fist to place the center, 2) palm = OK,
+     3) try the directions, palm again = start */
+  const PALM_HOLD_MS = 700;
+  const setupEl = document.getElementById('setup');
+  const setupCanvas = document.getElementById('setupCanvas');
+  const setupCtx = setupCanvas.getContext('2d');
+  let setup = null;       // { step, palmSince, sawFist }
+  let screenHand = null;  // mirrored landmarks in full-frame coordinates
+
+  function openSetup() {
+    resetGestureTracker();
+    resetCalibration();
+    screenHand = null;
+    gameState = 'setup';
+    setup = { step: 1, palmSince: 0, sawFist: false };
+    setOverlay('hidden');
+    setupEl.hidden = false;
+    updateBezel('CALIBRATION', 'warn');
+    updateSetup(performance.now());
+  }
+
+  function closeSetup() {
+    setup = null;
+    setupEl.hidden = true;
+  }
+
+  function confirmSetup() {
+    if (!setup || setup.step === 1) return;
+    if (setup.step === 2) {
+      setup.step = 3;
+      setup.palmSince = 0;
+      sfx.rotate();
+    } else {
+      closeSetup();
+      startNewGame(true);
+    }
+  }
+
+  function updateSetup(now) {
+    if (!setup) return;
+    if (setup.step === 1 && neutral) {
+      setup.step = 2;
+      sfx.rotate();
+    }
+    if (setup.step === 3 && currentGesture === 'fist') setup.sawFist = true;
+
+    const palmCounts = setup.step === 2 || (setup.step === 3 && setup.sawFist);
+    if (palmCounts && currentGesture === 'open_palm') {
+      if (!setup.palmSince) setup.palmSince = now;
+    } else {
+      setup.palmSince = 0;
+    }
+
+    let progress = 0;
+    if (setup.step === 1) progress = calibCount / CALIB_FRAMES;
+    else if (setup.palmSince) progress = (now - setup.palmSince) / PALM_HOLD_MS;
+    document.getElementById('setupFill').style.width = Math.min(100, progress * 100) + '%';
+
+    let icon = '✊';
+    let text = IS_MOBILE
+      ? 'Сожмите кулак ниже подбородка и держите неподвижно'
+      : 'Сожмите кулак перед камерой и держите неподвижно';
+    if (setup.step === 2) {
+      icon = '✋';
+      text = '🚩 Центр отмечен. Покажите ладонь: это «ОК»';
+    } else if (setup.step === 3) {
+      if (!setup.sawFist) {
+        text = 'Проверка: сожмите кулак и подвигайте им';
+      } else {
+        const dirs = [];
+        if (currentGesture === 'fist') {
+          if (activeZone.x) dirs.push(activeZone.x < 0 ? '⬅️ влево' : '➡️ вправо');
+          if (activeZone.y) dirs.push(activeZone.y < 0 ? '⬆️ вверх' : '⬇️ вниз');
+        }
+        icon = '✊ → ✋';
+        text = (dirs.join(', ') || '🚩 центр') + '. Всё верно? Покажите ладонь, и игра начнётся';
+      }
+    }
+    if (!screenHand) text = '👀 Руки не видно. ' + text;
+
+    document.getElementById('setupStep').textContent = `Шаг ${setup.step} из 3`;
+    document.getElementById('setupIcon').textContent = icon;
+    document.getElementById('setupText').textContent = text;
+    document.getElementById('setupOk').style.visibility = setup.step === 1 ? 'hidden' : 'visible';
+
+    if (setup.palmSince && now - setup.palmSince >= PALM_HOLD_MS) confirmSetup();
+  }
+
+  // Large mirrored camera picture with the hand and the center flag
+  function drawSetup() {
+    const vw = camVideo.videoWidth;
+    const vh = camVideo.videoHeight;
+    const w = setupCanvas.clientWidth;
+    const h = setupCanvas.clientHeight;
+    if (!setup || !vw || !w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (setupCanvas.width !== Math.round(w * dpr) || setupCanvas.height !== Math.round(h * dpr)) {
+      setupCanvas.width = Math.round(w * dpr);
+      setupCanvas.height = Math.round(h * dpr);
+    }
+    const c = setupCtx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const k = Math.min(w / vw, h / vh);
+    const dw = vw * k;
+    const dh = vh * k;
+    const x0 = (w - dw) / 2;
+    const y0 = (h - dh) / 2;
+    c.save();
+    c.translate(x0 + dw, y0);
+    c.scale(-1, 1);
+    c.drawImage(camVideo, 0, 0, dw, dh);
+    c.restore();
+
+    if (IS_MOBILE) { // hand area: below this line
+      const ly = y0 + dh * 0.5;
+      c.strokeStyle = 'rgba(255,255,255,0.7)';
+      c.setLineDash([8, 6]);
+      c.beginPath(); c.moveTo(x0, ly); c.lineTo(x0 + dw, ly); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = '#fff';
+      c.font = '700 13px system-ui, sans-serif';
+      c.textAlign = 'center';
+      c.fillText('✊ кулак ниже этой линии', w / 2, ly - 8);
+    }
+    if (screenHand) {
+      c.strokeStyle = '#49e6dd';
+      c.lineWidth = 3;
+      c.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        c.moveTo(x0 + screenHand[a].x * dw, y0 + screenHand[a].y * dh);
+        c.lineTo(x0 + screenHand[b].x * dw, y0 + screenHand[b].y * dh);
+      }
+      c.stroke();
+    }
+    if (neutral) {
+      const nx = x0 + neutral.x * dw;
+      const ny = y0 + neutral.y * dh;
+      c.strokeStyle = '#54f096';
+      c.lineWidth = 2;
+      c.strokeRect(nx - DEAD_X * dw, ny - DEAD_Y * dh, DEAD_X * dw * 2, DEAD_Y * dh * 2);
+      c.font = '30px system-ui, sans-serif';
+      c.textAlign = 'left';
+      c.fillText('🚩', nx - 6, ny);
+      c.fillStyle = '#54f096';
+      c.beginPath(); c.arc(nx, ny, 5, 0, Math.PI * 2); c.fill();
+    }
+  }
+
+  document.getElementById('setupOk').addEventListener('click', confirmSetup);
+  document.getElementById('setupRedo').addEventListener('click', openSetup);
 
   function runHandDetection(now) {
     if (!camRunning || !handLandmarker || camVideo.readyState < 2) {
@@ -2426,6 +2591,7 @@
       } else {
         handReturnSince = 0;
         lastLandmarks = null;
+        screenHand = null;
         softDropActive = false;
         slowDropActive = false;
         currentGesture = 'none';
@@ -2436,8 +2602,7 @@
 
         const missingMs = now - lastHandSeenTime;
         calibAnchor = null;
-        if (missingMs > 4000) resetCalibration();
-        else smoothCenter = null;
+        smoothCenter = null;
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
           setCamPill('NO HAND', 'warn');
           togglePause('hand_lost');
@@ -2448,6 +2613,8 @@
       }
     }
 
+    updateSetup(now);
+    drawSetup();
     drawCamView(lastLandmarks, lastLandmarks ? 'track' : 'searching');
   }
 
@@ -2466,7 +2633,7 @@
   restartBtn.addEventListener('click', () => {
     sfx.unlock();
     if (camRunning) {
-      startNewGame(true);
+      openSetup();
     } else {
       startCameraAndPlay();
     }
@@ -2511,9 +2678,7 @@
         timeDisplay.textContent = formatTime(elapsedMs);
       }
 
-      if (isCalibrating()) {
-        dropAccumMs = 0;
-      } else if (flashTimer > 0) {
+      if (flashTimer > 0) {
         flashTimer -= dt;
         if (flashTimer <= 0) finishLineClear();
       } else {
@@ -2532,7 +2697,6 @@
     }
 
     drawBoard();
-    if (gameState === 'playing' && isCalibrating()) drawCalibrationHint();
     runHandDetection(now);
     requestAnimationFrame(loop);
   }
