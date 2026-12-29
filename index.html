@@ -726,8 +726,14 @@
   }
 
   /* Full-screen calibration before each game */
-  .setup { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: #10091b; }
+  .setup { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 14, 0.68);
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .setup-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; width: min(100%, 620px); height: min(100%, 760px);
+    padding: 14px 12px; border-radius: 20px; background: #1d132b; border: 2px solid var(--cyan-frame); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
+  .setup-steps { display: flex; gap: 6px; width: 100%; max-width: 420px; }
+  .setup-steps span { flex: 1; padding: 5px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); font-size: 12px; color: var(--text-muted); }
+  .setup-steps i { font-style: normal; }
+  .setup-steps span.on { border-color: var(--cyan-frame); background: rgba(73, 230, 221, 0.18); color: #fff; font-weight: 700; }
   .setup[hidden] { display: none; }
   .setup h2 { margin: 0; font-size: 20px; color: var(--gold-text); }
   .setup-step { font-size: 12px; color: var(--text-muted); }
@@ -740,7 +746,7 @@
   .setup-actions .game-btn { font-size: 15px; padding: 12px; flex-direction: row; gap: 8px; }
 
   .hand-ico { width: 1.15em; height: 1.15em; vertical-align: middle; overflow: visible; }
-  .setup-lang { position: absolute; z-index: 1; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); height: 28px; }
+  .setup-lang { position: absolute; z-index: 1; right: 10px; top: 10px; height: 28px; }
   .setup h2 { padding: 0 48px; }
 
   /* Compact phones tweak */
@@ -1006,9 +1012,15 @@
   </section>
 </main>
 
-<div id="setup" class="setup" hidden>
+<div id="setup" class="setup" hidden role="dialog" aria-modal="true">
+ <div class="setup-card">
   <button class="mini-btn lang-btn setup-lang" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
-  <h2 data-en="Camera calibration">Camera calibration</h2>
+  <h2 data-en="Set your control center">Set your control center</h2>
+  <div class="setup-steps">
+    <span><b>1.</b> <i data-en="Mark center"></i></span>
+    <span><b>2.</b> <i data-en="Confirm"></i></span>
+    <span><b>3.</b> <i data-en="Test"></i></span>
+  </div>
   <div id="setupStep" class="setup-step"></div>
   <div id="setupIcon" class="setup-icon" aria-hidden="true"></div>
   <p id="setupText" class="setup-text" aria-live="polite"></p>
@@ -1018,6 +1030,7 @@
     <button id="setupRedo" class="game-btn secondary" type="button" data-en="↻ Redo">↻ Redo</button>
     <button id="setupOk" class="game-btn secondary" type="button"><svg class="hand-ico" viewBox="0 0 22 22" aria-hidden="true" fill="#49e6dd"><path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/><rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/><rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/><rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/><rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/><rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/></svg> OK</button>
   </div>
+ </div>
 </div>
 
 <script>
@@ -1086,10 +1099,14 @@
  "This address is not secure. Phones allow the camera only on https:// links.": "Адрес не защищён. Камера работает только по https://.",
  "Camera access was denied. Please allow camera permission in your browser settings and try again.": "Доступ к камере запрещён. Разрешите его в настройках браузера.",
  "Could not start the webcam or hand-tracking model.": "Не удалось запустить камеру или распознавание.",
- "Camera calibration": "Настройка камеры",
+ "Set your control center": "Отметьте центр управления",
+ "Mark center": "Центр",
+ "Confirm": "Подтвердить",
+ "Test": "Проверка",
+ "fist here": "кулак сюда",
  "↻ Redo": "↻ Заново",
- "Make a fist below your chin and hold it still": "Сожмите кулак ниже подбородка и не двигайте им",
- "Make a fist in front of the camera and hold it still": "Сожмите кулак перед камерой и не двигайте им",
+ "Mark the center: make a fist below your chin, on the target, and hold it still": "Отметьте центр: сожмите кулак ниже подбородка, у мишени, и не двигайте им",
+ "Mark the center: put your fist on the target and hold it still": "Отметьте центр: поднесите кулак к мишени и не двигайте им",
  "🚩 Center set. Show an open palm (front or side) for OK": "🚩 Центр отмечен. Покажите ладонь (прямо или боком): это OK",
  "Test it: make a fist and move it around": "Проверка: сожмите кулак и подвигайте им",
  "⬅️ left": "⬅️ влево",
@@ -1180,15 +1197,8 @@
   const COLS = 10;
   const ROWS = 20;
 
-  const COLORS = {
-    I: '#2ec4b6', // teal
-    O: '#e9b842', // golden yellow
-    T: '#8a63d2', // lavender purple
-    S: '#34c77b', // mint green
-    Z: '#df5884', // rose pink
-    J: '#3da5d9', // sky blue
-    L: '#e67332'  // vivid orange
-  };
+  const BLOCK_COLOR = '#49e6dd'; // one color for every piece
+  const COLORS = { I: BLOCK_COLOR, O: BLOCK_COLOR, T: BLOCK_COLOR, S: BLOCK_COLOR, Z: BLOCK_COLOR, J: BLOCK_COLOR, L: BLOCK_COLOR };
 
   const SHAPES = {
     I: [
@@ -2563,8 +2573,8 @@
     let icon = FIST;
     let shownIcon;
     let text = IS_MOBILE
-      ? tr('Make a fist below your chin and hold it still')
-      : tr('Make a fist in front of the camera and hold it still');
+      ? tr('Mark the center: make a fist below your chin, on the target, and hold it still')
+      : tr('Mark the center: put your fist on the target and hold it still');
     if (setup.step === 2) {
       icon = PALMS;
       text = tr('🚩 Center set. Show an open palm (front or side) for OK');
@@ -2584,6 +2594,7 @@
     if (!screenHand) text = tr('👀 No hand in view. ') + text;
 
     document.getElementById('setupStep').textContent = `${tr('Step')} ${setup.step} ${tr('of')} 3`;
+    document.querySelectorAll('.setup-steps span').forEach((el, i) => el.classList.toggle('on', i === setup.step - 1));
     shownIcon = document.getElementById('setupIcon');
     if (shownIcon.dataset.icon !== icon) {
       shownIcon.dataset.icon = icon;
@@ -2633,6 +2644,32 @@
       c.fillText(tr('keep your fist below this line'), w / 2 + 12, ly - 8);
       c.drawImage(fistImage, w / 2 + 12 - c.measureText(tr('keep your fist below this line')).width / 2 - 26, ly - 26, 22, 22);
     }
+    // Center lines: at the default spot first, then through the marked center
+    const spot = neutral || { x: 0.5, y: IS_MOBILE ? 0.7 : 0.5 };
+    const sx = x0 + spot.x * dw;
+    const sy = y0 + spot.y * dh;
+    c.save();
+    c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    c.lineWidth = 2;
+    c.shadowColor = '#000';
+    c.shadowBlur = 3;
+    c.setLineDash([10, 6]);
+    c.beginPath();
+    c.moveTo(sx, y0); c.lineTo(sx, y0 + dh);
+    c.moveTo(x0, sy); c.lineTo(x0 + dw, sy);
+    c.stroke();
+    if (!neutral) {
+      c.setLineDash([]);
+      c.strokeStyle = '#49e6dd';
+      c.lineWidth = 4;
+      c.beginPath(); c.arc(sx, sy, 34, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#fff';
+      c.font = '700 15px system-ui, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(tr('fist here'), sx, sy + 54);
+    }
+    c.restore();
+
     if (screenHand) {
       c.strokeStyle = '#49e6dd';
       c.lineWidth = 3;
