@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>HANDYTRIS — Gesture Tetris Console</title>
+<style>
+  :root {
+    --bg-outer: #0d0814;
+    --shell-top: #281e36;
+    --shell-mid: #1e152b;
+    --shell-bot: #170f23;
+    --shell-rim: rgba(255, 255, 255, 0.11);
+    --seam-dark: rgba(6, 3, 12, 0.85);
+    --seam-light: rgba(255, 255, 255, 0.08);
+    --pink-frame: #f26392;
+    --pink-glow: rgba(242, 99, 146, 0.28);
+    --cyan-frame: #49e6dd;
+    --cyan-glow: rgba(73, 230, 221, 0.22);
+    --panel-bg: #221732;
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --screen-dark: #090111;
+    --cell-empty: #1b122a;
+    --cell-empty-border: #251a37;
+    --gray-piece: #5b5668;
+    --gray-piece-hi: rgba(255, 255, 255, 0.14);
+    --gray-piece-lo: rgba(0, 0, 0, 0.35);
+    --gold-trim: #8d7f3e;
+    --gold-trim-hi: #b5a453;
+    --gold-text: #eab846;
+    --orange-brand: #eb7136;
+    --peach-time: #f39a62;
+    --text-muted: #c8bfd6;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 20%, #241838 0%, #10091b 55%, #08040e 100%);
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Outer plastic handheld console body */
+  .console {
+    position: relative;
+    height: min(100dvh, 960px);
+    width: min(100vw, calc(min(100dvh, 960px) * 9 / 16));
+    max-width: 540px;
+    background: linear-gradient(168deg, var(--shell-top) 0%, var(--shell-mid) 52%, var(--shell-bot) 100%);
+    border-radius: clamp(18px, 4.2vw, 34px);
+    box-shadow:
+      0 26px 70px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 2px 1px var(--shell-rim),
+      inset 2px 0 6px rgba(255, 255, 255, 0.05),
+      inset -3px 0 8px rgba(0, 0, 0, 0.45),
+      inset 0 -5px 14px rgba(0, 0, 0, 0.58);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top subtle bezel strip (holds unobtrusive Mute / Pause controls) */
+  .top-bezel {
+    flex: 0 0 4.6%;
+    min-height: 28px;
+    padding: 0 5.5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  .bezel-status {
+    font-size: clamp(9px, 1.35vh, 11px);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(200, 191, 214, 0.55);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #554c66;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .status-led.active {
+    background: #49e6dd;
+    box-shadow: 0 0 7px rgba(73, 230, 221, 0.8);
+  }
+  .status-led.hand {
+    background: #3ee27f;
+    box-shadow: 0 0 8px rgba(62, 226, 127, 0.9);
+  }
+  .status-led.warn {
+    background: #f5b942;
+    box-shadow: 0 0 8px rgba(245, 185, 66, 0.85);
+  }
+
+  .bezel-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mini-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 6, 18, 0.42);
+    color: #d6cee3;
+    border-radius: 999px;
+    padding: 2px 8px;
+    height: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .mini-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #fff;
+  }
+  .mini-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Molded plastic horizontal dividing seam lines */
+  .plastic-seam {
+    flex: 0 0 3px;
+    width: 100%;
+    background: linear-gradient(180deg, var(--seam-dark) 0%, var(--seam-dark) 52%, var(--seam-light) 100%);
+    position: relative;
+    z-index: 3;
+  }
+
+  /* Upper console half */
+  .upper-half {
+    flex: 1 1 66%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 1.6% 3.8% 1.8%;
+    gap: 1.5%;
+  }
+
+  /* Header row: HANDYTRIS + Level */
+  .header-row {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 1%;
+  }
+
+  .brand {
+    font-size: clamp(19px, 3.3vh, 30px);
+    font-weight: 900;
+    letter-spacing: 0.015em;
+    line-height: 1;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+  .brand .handy { color: #ffffff; }
+  .brand .tris { color: var(--orange-brand); }
+
+  .level-badge {
+    font-size: clamp(14px, 2.3vh, 21px);
+    font-weight: 800;
+    color: var(--gold-text);
+    line-height: 1;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Playfield row: left gray pieces | big pink Tetris board | right gray pieces */
+  .playfield-row {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.2%;
+  }
+
+  .side-deco {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10% 0;
+    pointer-events: none;
+  }
+
+  .deco-slot {
+    display: flex;
+    align-items: center;
+  }
+  .side-deco.left .deco-slot:nth-child(1) { justify-content: flex-start; padding-left: 4%; }
+  .side-deco.left .deco-slot:nth-child(2) { justify-content: flex-end; padding-right: 10%; }
+  .side-deco.left .deco-slot:nth-child(3) { justify-content: flex-start; padding-left: 8%; }
+  .side-deco.left .deco-slot:nth-child(4) { justify-content: flex-end; padding-right: 4%; }
+  .side-deco.left .deco-slot:nth-child(5) { justify-content: flex-start; padding-left: 4%; }
+
+  .side-deco.right .deco-slot:nth-child(1) { justify-content: flex-start; padding-left: 12%; }
+  .side-deco.right .deco-slot:nth-child(2) { justify-content: flex-end; padding-right: 4%; }
+  .side-deco.right .deco-slot:nth-child(3) { justify-content: flex-end; padding-right: 12%; }
+  .side-deco.right .deco-slot:nth-child(4) { justify-content: flex-start; padding-left: 8%; }
+
+  .deco-svg {
+    width: clamp(20px, 4.1vh, 40px);
+    max-width: 92%;
+    height: auto;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.05)) drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.45));
+    opacity: 0.72;
+  }
+  .deco-svg.tall {
+    width: clamp(8px, 1.45vh, 14px);
+    max-width: 34%;
+  }
+
+  /* Recessed pink-bordered Tetris screen */
+  .board-frame {
+    position: relative;
+    height: 100%;
+    min-width: 0;
+    aspect-ratio: 1 / 2;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 4px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #10091a 0%, #0d0715 100%);
+    border: 2.5px solid var(--pink-frame);
+    box-shadow:
+      0 0 14px var(--pink-glow),
+      inset 0 2px 8px rgba(0, 0, 0, 0.8),
+      0 3px 8px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #boardCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 8px;
+  }
+
+  /* Overlays inside Tetris screen (Start / Pause / Game Over) */
+  .board-overlay {
+    position: absolute;
+    inset: 4px;
+    border-radius: 9px;
+    background: rgba(11, 5, 20, 0.84);
+    backdrop-filter: blur(4px);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(8px, 6cqi, 14px) clamp(6px, 5cqi, 12px);
+    gap: clamp(6px, 1.4vh, 11px);
+    z-index: 4;
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
+  .board-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .overlay-title {
+    font-size: clamp(14px, 10.5cqi, 22px);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #fff;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .overlay-title.accent { color: var(--gold-text); }
+  .overlay-title.pink { color: var(--pink-frame); }
+
+  .overlay-sub {
+    font-size: clamp(9.5px, 5.8cqi, 12.5px);
+    line-height: 1.38;
+    color: #cfc6df;
+    margin: 0;
+    max-width: 96%;
+    overflow-wrap: break-word;
+  }
+
+  .overlay-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(8px, 6cqi, 14px);
+    font-size: clamp(9px, 5.2cqi, 11.5px);
+    color: #d7cee6;
+    width: 100%;
+  }
+  .overlay-stats strong {
+    display: block;
+    font-size: clamp(12px, 7.2cqi, 16px);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    max-width: 220px;
+    margin-top: 2px;
+    padding: 0 2px;
+  }
+
+  .game-btn {
+    appearance: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 10px;
+    padding: clamp(7px, 4.2cqi, 10px) clamp(6px, 4cqi, 10px);
+    font-family: inherit;
+    font-size: clamp(9.5px, 6.2cqi, 13px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-align: center;
+    white-space: normal;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 0.12s, filter 0.15s, box-shadow 0.15s;
+  }
+  .game-btn .btn-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 2cqi, 6px);
+    max-width: 100%;
+    flex-wrap: wrap;
+    line-height: 1.15;
+  }
+  .game-btn .btn-cam-svg {
+    width: clamp(11px, 6.8cqi, 14px);
+    height: clamp(11px, 6.8cqi, 14px);
+    flex-shrink: 0;
+  }
+  .game-btn .btn-sub {
+    font-size: clamp(8px, 4.9cqi, 10.5px);
+    font-weight: 700;
+    opacity: 0.82;
+    line-height: 1.1;
+  }
+  .game-btn:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  .game-btn.primary {
+    background: linear-gradient(180deg, #4df0e7 0%, #2bc9c1 100%);
+    color: #082022;
+    box-shadow: 0 4px 12px rgba(73, 230, 221, 0.32);
+  }
+  .game-btn.secondary {
+    background: rgba(255, 255, 255, 0.11);
+    color: #f3edf9;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .game-btn.primary:hover, .game-btn.secondary:hover {
+    filter: brightness(1.08);
+  }
+
+  .overlay-hint {
+    font-size: clamp(8px, 4.8cqi, 10px);
+    line-height: 1.32;
+    color: rgba(200, 191, 214, 0.78);
+    margin: 0;
+    max-width: 96%;
+  }
+
+  /* Lower console half: D-pad | Stats Capsule | Webcam & Gesture Module | Action Button */
+  .lower-half {
+    flex: 0 0 28.5%;
+    min-height: 0;
+    min-width: 0;
+    padding: 2.2% 3.2% 2.6%;
+    display: grid;
+    grid-template-columns: minmax(0, 18.5%) minmax(0, 19.5%) minmax(0, 1fr) minmax(0, 17.5%);
+    align-items: center;
+    gap: 2.4%;
+    position: relative;
+  }
+
+  /* Decorative classic D-pad (inactive; hand-gesture only) */
+  .dpad-wrap {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .dpad {
+    position: relative;
+    width: min(100%, 82px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+    pointer-events: none;
+  }
+
+  .dpad-arm-h, .dpad-arm-v {
+    position: absolute;
+    background: linear-gradient(180deg, #322c38 0%, #221e27 100%);
+    border: 2.5px solid var(--gold-trim);
+    border-radius: 7px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+  }
+  .dpad-arm-h {
+    left: 2%;
+    right: 2%;
+    top: 31%;
+    bottom: 31%;
+  }
+  .dpad-arm-v {
+    top: 2%;
+    bottom: 2%;
+    left: 31%;
+    right: 31%;
+  }
+  .dpad-center {
+    position: absolute;
+    left: 33%;
+    right: 33%;
+    top: 33%;
+    bottom: 33%;
+    background: radial-gradient(circle at 38% 35%, #2f2a35, #1e1a23);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .dpad-btn {
+    position: absolute;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: default;
+    pointer-events: none;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(195, 178, 92, 0.42);
+    font-size: clamp(9px, 1.3vh, 11px);
+  }
+  .dpad-up { left: 31%; right: 31%; top: 2%; height: 32%; }
+  .dpad-down { left: 31%; right: 31%; bottom: 2%; height: 32%; }
+  .dpad-left { top: 31%; bottom: 31%; left: 2%; width: 32%; }
+  .dpad-right { top: 31%; bottom: 31%; right: 2%; width: 32%; }
+
+  /* Stats capsule: Time / Score / Next block */
+  .stats-capsule {
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #251936 0%, #1d132b 100%);
+    border: 1px solid var(--panel-border);
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.48),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .stat-block {
+    width: 100%;
+  }
+
+  .stat-label {
+    font-size: clamp(9px, 1.25vh, 11.5px);
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 1px;
+    letter-spacing: 0.01em;
+  }
+
+  .stat-value {
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .stat-value.time {
+    font-size: clamp(14px, 2.3vh, 21px);
+    color: var(--peach-time);
+  }
+  .stat-value.score {
+    font-size: clamp(13px, 2.15vh, 20px);
+    color: #ffffff;
+  }
+
+  .next-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  #nextCanvas {
+    width: 82%;
+    max-width: 68px;
+    aspect-ratio: 4 / 3;
+    display: block;
+  }
+
+  /* Lower-right Webcam + Gesture strip module */
+  .webcam-module {
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #251936 0%, #1d132b 100%);
+    border: 1px solid var(--panel-border);
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+    padding: 4px 5px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cam-screen {
+    position: relative;
+    flex: 1 1 70%;
+    min-height: 0;
+    border-radius: 12px;
+    background: var(--screen-dark);
+    border: 2.2px solid var(--cyan-frame);
+    box-shadow:
+      0 0 11px var(--cyan-glow),
+      inset 0 2px 8px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+  }
+
+  /* Not display:none: mobile Safari may stop delivering frames to a hidden video */
+  #camVideo {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    opacity: 0.01;
+    pointer-events: none;
+  }
+
+  #camCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .cam-pill-status {
+    flex: 0 0 auto;
+    align-self: center;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 1px 6px 0;
+    color: rgba(190, 225, 220, 0.65);
+    pointer-events: none;
+  }
+  .cam-pill-status.ok { color: #54f096; }
+  .cam-pill-status.warn { color: #f5c156; }
+  .cam-pill-status.err { color: #f26f96; }
+
+  /* Bottom move / rotate legend bar */
+  .gesture-strip {
+    flex: 0 0 29%;
+    min-height: 0;
+    border-radius: 10px;
+    background: #2b1f3d;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .gesture-divider {
+    background: rgba(255, 255, 255, 0.14);
+    margin: 7px 0;
+  }
+
+  .gesture-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px 3px 3px;
+    transition: background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .gesture-card.active {
+    background: rgba(73, 230, 221, 0.16);
+    box-shadow: inset 0 0 10px rgba(73, 230, 221, 0.25);
+  }
+  .gesture-card.active-rotate {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 12px rgba(73, 230, 221, 0.35);
+  }
+
+  .gesture-icon-svg {
+    width: 100%;
+    max-width: 58px;
+    height: clamp(24px, 3.6vh, 33px);
+    display: block;
+    overflow: visible;
+  }
+  .gesture-icon-svg .dir-arrow {
+    fill: #ffffff;
+    opacity: 0.9;
+    transition: fill 0.1s, opacity 0.1s;
+  }
+  .gesture-icon-svg .dir-arrow.lit {
+    fill: #5efaf0;
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(94, 250, 240, 0.95));
+  }
+
+  .gesture-label {
+    font-size: clamp(8.5px, 1.15vh, 10.5px);
+    font-weight: 600;
+    color: #e4ddf0;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  /* Decorative right circular button (inactive; hand-gesture only) */
+  .action-btn-wrap {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .round-btn {
+    appearance: none;
+    position: relative;
+    width: min(100%, 66px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 3.5px solid var(--gold-trim);
+    background: radial-gradient(circle at 35% 30%, #3a3242 0%, #241f2a 68%, #18131d 100%);
+    box-shadow:
+      0 5px 10px rgba(0, 0, 0, 0.6),
+      inset 0 2px 3px rgba(255, 255, 255, 0.15),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.55);
+    cursor: default;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .round-btn::after {
+    content: "";
+    width: 58%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 2px solid rgba(181, 164, 83, 0.68);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1);
+  }
+
+  /* Compact phones tweak */
+  @media (max-width: 390px) {
+    .console { border-radius: 0; width: 100vw; height: 100dvh; }
+    .lower-half { gap: 1.8%; padding: 2% 2.4% 2.4%; }
+    .stats-capsule { border-radius: 13px; padding: 6px 4px; }
+    .webcam-module { border-radius: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="console" role="application" aria-label="HANDYTRIS">
+  <!-- Top bezel with subtle status LED, Mute & Pause -->
+  <div class="top-bezel">
+    <div class="bezel-status">
+      <span id="statusLed" class="status-led"></span>
+      <span id="bezelText">READY</span>
+    </div>
+    <div class="bezel-actions">
+      <button id="pauseBtn" class="mini-btn" type="button" title="Pause (P)">⏸ Pause</button>
+      <button id="muteBtn" class="mini-btn" type="button" title="Sound">🔊 SFX</button>
+    </div>
+  </div>
+
+  <div class="plastic-seam"></div>
+
+  <!-- Upper half: Brand, Level, side upright gray tetrominoes, big pink Tetris board -->
+  <section class="upper-half">
+    <header class="header-row">
+      <div class="brand"><span class="handy">HANDY</span><span class="tris">TRIS</span></div>
+      <div id="levelDisplay" class="level-badge">Level 1</div>
+    </header>
+
+    <div class="playfield-row">
+      <!-- Left side upright neutral gray tetrominoes -->
+      <div class="side-deco left" aria-hidden="true">
+        <!-- T-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" viewBox="0 0 30 20">
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- O-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 20">
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- L-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 30">
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- S-piece (upright, NOT tilted) -->
+        <div class="deco-slot">
+          <svg class="deco-svg" viewBox="0 0 30 20">
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- L-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 30">
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Central pink-bordered Tetris board -->
+      <div class="board-frame">
+        <canvas id="boardCanvas"></canvas>
+
+        <!-- Start / Pause / Game Over overlay -->
+        <div id="boardOverlay" class="board-overlay">
+          <h2 id="overlayTitle" class="overlay-title accent">HANDYTRIS</h2>
+          <p id="overlaySub" class="overlay-sub">
+            Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.
+          </p>
+          <div id="overlayStats" class="overlay-stats" style="display:none;">
+            <div>Score<strong id="finalScore">0</strong></div>
+            <div>Level<strong id="finalLevel">1</strong></div>
+            <div>Time<strong id="finalTime">00:00</strong></div>
+          </div>
+          <div class="btn-stack">
+            <button id="startCamBtn" class="game-btn primary" type="button">
+              <span class="btn-row">
+                <svg class="btn-cam-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 7l-7 5 7 5V7z"/>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+                <span>Play with camera</span>
+              </span>
+              <span class="btn-sub">(allow camera)</span>
+            </button>
+            <button id="restartBtn" class="game-btn secondary" type="button" style="display:none;">↻ Restart</button>
+          </div>
+          <p id="overlayHint" class="overlay-hint">
+            Hand-gesture control only · Auto-pauses if hand leaves frame
+          </p>
+        </div>
+      </div>
+
+      <!-- Right side upright neutral gray tetrominoes -->
+      <div class="side-deco right" aria-hidden="true">
+        <!-- L-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" style="width: clamp(17px, 2.9vh, 28px);" viewBox="0 0 20 30">
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- Z-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" viewBox="0 0 30 20">
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- Vertical I-piece (straight, NOT tilted) -->
+        <div class="deco-slot">
+          <svg class="deco-svg tall" viewBox="0 0 10 40">
+            <rect x="0.5" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="20" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="0.5" y="30" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+        <!-- Z-piece -->
+        <div class="deco-slot">
+          <svg class="deco-svg" viewBox="0 0 30 20">
+            <rect x="0" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="0" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="10" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+            <rect x="20" y="10" width="9" height="9" rx="1.5" fill="var(--gray-piece)" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prominent central horizontal plastic dividing seam -->
+  <div class="plastic-seam"></div>
+
+  <!-- Lower console half -->
+  <section class="lower-half">
+    <!-- Decorative classic D-pad (inactive; visual shell detail) -->
+    <div class="dpad-wrap" aria-hidden="true">
+      <div class="dpad">
+        <div class="dpad-arm-h"></div>
+        <div class="dpad-arm-v"></div>
+        <div class="dpad-center"></div>
+        <span class="dpad-btn dpad-up">▲</span>
+        <span class="dpad-btn dpad-down">▼</span>
+        <span class="dpad-btn dpad-left">◄</span>
+        <span class="dpad-btn dpad-right">►</span>
+      </div>
+    </div>
+
+    <!-- Stats capsule -->
+    <div class="stats-capsule">
+      <div class="stat-block">
+        <div class="stat-label">Time</div>
+        <div id="timeDisplay" class="stat-value time">00:00</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-label">Score</div>
+        <div id="scoreDisplay" class="stat-value score">0</div>
+      </div>
+      <div class="next-wrap">
+        <div class="stat-label">Next block</div>
+        <canvas id="nextCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Large cyan webcam skeleton screen + move/rotate gesture legend -->
+    <div class="webcam-module">
+      <div id="camStatusPill" class="cam-pill-status">CAM OFF</div>
+      <div class="cam-screen">
+        <video id="camVideo" playsinline muted autoplay></video>
+        <canvas id="camCanvas"></canvas>
+      </div>
+
+      <div class="gesture-strip">
+        <!-- Left: Fist + Left/Right/Down arrows + "move" -->
+        <div id="cardMove" class="gesture-card">
+          <svg class="gesture-icon-svg" viewBox="0 0 64 36" aria-hidden="true">
+            <!-- Left arrow -->
+            <path id="arrowLeft" class="dir-arrow" d="M13 13H6.5V10L2 14.5L6.5 19V16H13V13Z"/>
+            <!-- Right arrow -->
+            <path id="arrowRight" class="dir-arrow" d="M51 13H57.5V10L62 14.5L57.5 19V16H51V13Z"/>
+            <!-- Down arrow -->
+            <path id="arrowDown" class="dir-arrow" d="M30.5 25V30.5H27.5L32 35L36.5 30.5H33.5V25H30.5Z"/>
+            <!-- Cyan clenched fist -->
+            <g transform="translate(21,3)">
+              <rect x="2" y="8" width="18" height="12" rx="4.5" fill="#49e6dd"/>
+              <!-- Curled fingers bumps -->
+              <rect x="2.3" y="4.5" width="4" height="7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
+              <rect x="6.5" y="3.5" width="4" height="8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
+              <rect x="10.8" y="3.8" width="4" height="7.7" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
+              <rect x="15" y="5.2" width="4" height="6.8" rx="1.8" fill="#49e6dd" stroke="#2b1f3d" stroke-width="0.9"/>
+              <!-- Thumb tucked across -->
+              <path d="M4.5 12.2C7.8 11.4 11.8 11.8 13.8 13.5" stroke="#2b1f3d" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+            </g>
+          </svg>
+          <span class="gesture-label">move</span>
+        </div>
+
+        <div class="gesture-divider"></div>
+
+        <!-- Right: Spread-out 5-finger open palm inside white circular rotation arrow + "rotate" -->
+        <div id="cardRotate" class="gesture-card">
+          <svg class="gesture-icon-svg" viewBox="0 0 64 36" aria-hidden="true">
+            <!-- Clockwise circular rotation arrow around palm -->
+            <path d="M43.8 8.4A14.5 14.5 0 1 1 20.4 8.8A14.5 14.5 0 0 1 40.8 6.4"
+                  fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M38.2 3.1L43.5 6.8L37.4 9.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Cyan wide-open 5-finger splayed hand -->
+            <g transform="translate(32,18.2) scale(0.76) translate(-11.2,-11.2)" fill="#49e6dd">
+              <!-- Palm -->
+              <path d="M7.2 12.5C7.2 11 8 10 9.5 10H12.8C14.3 10 15.2 11 15.2 12.5V15.6C15.2 18.2 13.4 20.2 11.2 20.2C8.9 20.2 7.2 18.2 7.2 15.6Z"/>
+              <!-- Thumb (left, splayed out) -->
+              <rect x="2.2" y="10.2" width="2.8" height="7.5" rx="1.4" transform="rotate(-38 3.6 14)"/>
+              <!-- Index -->
+              <rect x="5.4" y="2.8" width="2.5" height="9.2" rx="1.25" transform="rotate(-14 6.6 7.4)"/>
+              <!-- Middle -->
+              <rect x="9.7" y="1.4" width="2.5" height="9.8" rx="1.25"/>
+              <!-- Ring -->
+              <rect x="13.8" y="3.0" width="2.5" height="9.0" rx="1.25" transform="rotate(15 15 7.5)"/>
+              <!-- Pinky -->
+              <rect x="17.2" y="6.8" width="2.2" height="7.8" rx="1.1" transform="rotate(33 18.3 10.7)"/>
+            </g>
+          </svg>
+          <span class="gesture-label">rotate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decorative right round button (inactive; visual shell detail) -->
+    <div class="action-btn-wrap" aria-hidden="true">
+      <div class="round-btn"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. Retro Web Audio API Synthesizer (no external files)
+     ========================================================= */
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+    toggleMute() {
+      this.muted = !this.muted;
+      return this.muted;
+    }
+    tone(freq, dur, type = 'triangle', gainVal = 0.08, endFreq = null, delay = 0) {
+      if (this.muted || !this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+    move() { this.tone(310, 0.045, 'square', 0.025, 250); }
+    rotate() { this.tone(420, 0.075, 'triangle', 0.06, 620); }
+    drop() { this.tone(180, 0.035, 'square', 0.02, 130); }
+    lock() { this.tone(135, 0.08, 'triangle', 0.07, 72); }
+    clear(lines) {
+      if (lines === 4) {
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.09, f * 1.02, i * 0.06));
+      } else {
+        [440, 554, 659].slice(0, lines + 1).forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.07, null, i * 0.055));
+      }
+    }
+    levelUp() {
+      [587, 740, 880, 1175].forEach((f, i) => this.tone(f, 0.13, 'sine', 0.08, null, i * 0.05));
+    }
+    pause() { this.tone(340, 0.09, 'sine', 0.05, 240); }
+    resume() { this.tone(320, 0.09, 'sine', 0.05, 480); }
+    gameOver() {
+      [330, 294, 247, 196].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.045, f * 0.9, i * 0.13));
+    }
+  }
+  const sfx = new SoundFX();
+
+  /* =========================================================
+     2. Classic 10x20 Tetris Engine (7-bag, Ghost, Wall-Kick)
+     ========================================================= */
+  const COLS = 10;
+  const ROWS = 20;
+
+  const COLORS = {
+    I: '#2ec4b6', // teal
+    O: '#e9b842', // golden yellow
+    T: '#8a63d2', // lavender purple
+    S: '#34c77b', // mint green
+    Z: '#df5884', // rose pink
+    J: '#3da5d9', // sky blue
+    L: '#e67332'  // vivid orange
+  };
+
+  const SHAPES = {
+    I: [
+      [0,0,0,0],
+      [1,1,1,1],
+      [0,0,0,0],
+      [0,0,0,0]
+    ],
+    O: [
+      [1,1],
+      [1,1]
+    ],
+    T: [
+      [0,1,0],
+      [1,1,1],
+      [0,0,0]
+    ],
+    S: [
+      [0,1,1],
+      [1,1,0],
+      [0,0,0]
+    ],
+    Z: [
+      [1,1,0],
+      [0,1,1],
+      [0,0,0]
+    ],
+    J: [
+      [1,0,0],
+      [1,1,1],
+      [0,0,0]
+    ],
+    L: [
+      [0,0,1],
+      [1,1,1],
+      [0,0,0]
+    ]
+  };
+
+  const LINE_POINTS = [0, 100, 300, 500, 800];
+
+  const boardCanvas = document.getElementById('boardCanvas');
+  const boardCtx = boardCanvas.getContext('2d');
+  const nextCanvas = document.getElementById('nextCanvas');
+  const nextCtx = nextCanvas.getContext('2d');
+
+  const levelDisplay = document.getElementById('levelDisplay');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const boardOverlay = document.getElementById('boardOverlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlaySub = document.getElementById('overlaySub');
+  const overlayStats = document.getElementById('overlayStats');
+  const overlayHint = document.getElementById('overlayHint');
+  const finalScore = document.getElementById('finalScore');
+  const finalLevel = document.getElementById('finalLevel');
+  const finalTime = document.getElementById('finalTime');
+  const startCamBtn = document.getElementById('startCamBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const statusLed = document.getElementById('statusLed');
+  const bezelText = document.getElementById('bezelText');
+
+  // Game state
+  let grid = createEmptyGrid();
+  let bag = [];
+  let current = null;
+  let nextType = null;
+  let score = 0;
+  let linesCleared = 0;
+  let level = 1;
+  let elapsedMs = 0;
+  let dropAccumMs = 0;
+  let softDropActive = false;
+  let slowDropActive = false;
+  let gameState = 'idle'; // 'idle' | 'playing' | 'paused' | 'gameover'
+  let pauseReason = null; // 'manual' | 'hand_lost' | null
+  let cameraMode = false;
+  let flashRows = [];
+  let flashTimer = 0;
+
+  function createEmptyGrid() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  }
+
+  function refillBag() {
+    const types = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+    for (let i = types.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [types[i], types[j]] = [types[j], types[i]];
+    }
+    bag.push(...types);
+  }
+
+  function drawFromBag() {
+    if (bag.length < 7) refillBag();
+    return bag.shift();
+  }
+
+  function cloneMatrix(m) {
+    return m.map(r => r.slice());
+  }
+
+  function rotateCW(matrix) {
+    const n = matrix.length;
+    const res = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        res[c][n - 1 - r] = matrix[r][c];
+      }
+    }
+    return res;
+  }
+
+  function collides(piece, offsetX = 0, offsetY = 0, testMatrix = piece.matrix) {
+    for (let r = 0; r < testMatrix.length; r++) {
+      for (let c = 0; c < testMatrix[r].length; c++) {
+        if (!testMatrix[r][c]) continue;
+        const nx = piece.x + c + offsetX;
+        const ny = piece.y + r + offsetY;
+        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+        if (ny >= 0 && grid[ny][nx]) return true;
+      }
+    }
+    return false;
+  }
+
+  function spawnPiece() {
+    const type = nextType || drawFromBag();
+    nextType = drawFromBag();
+    const matrix = cloneMatrix(SHAPES[type]);
+    const x = Math.floor((COLS - matrix[0].length) / 2);
+    const y = type === 'I' ? -1 : 0;
+    current = { type, matrix, x, y };
+    if (collides(current, 0, 0)) {
+      triggerGameOver();
+    }
+    drawNext();
+  }
+
+  function getDropInterval() {
+    // Smooth retro curve: 820ms at L1 down to 90ms at L15+
+    return Math.max(90, 820 - (level - 1) * 58);
+  }
+
+  function getGhostY() {
+    if (!current) return 0;
+    let gy = current.y;
+    while (!collides(current, 0, gy - current.y + 1)) {
+      gy++;
+    }
+    return gy;
+  }
+
+  function moveHorizontal(dir) {
+    if (gameState !== 'playing' || !current) return false;
+    if (!collides(current, dir, 0)) {
+      current.x += dir;
+      sfx.move();
+      return true;
+    }
+    return false;
+  }
+
+  function rotateCurrent() {
+    if (gameState !== 'playing' || !current) return false;
+    if (current.type === 'O') {
+      sfx.rotate();
+      return true;
+    }
+    const rotated = rotateCW(current.matrix);
+    // Wall-kick offsets
+    const kicks = [0, -1, 1, -2, 2];
+    for (const k of kicks) {
+      if (!collides(current, k, 0, rotated)) {
+        current.matrix = rotated;
+        current.x += k;
+        sfx.rotate();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function stepDown(fromPlayer = false) {
+    if (gameState !== 'playing' || !current) return false;
+    if (!collides(current, 0, 1)) {
+      current.y += 1;
+      if (fromPlayer) {
+        score += 1;
+        updateHUD();
+        sfx.drop();
+      }
+      return true;
+    } else {
+      lockPiece();
+      return false;
+    }
+  }
+
+  function lockPiece() {
+    for (let r = 0; r < current.matrix.length; r++) {
+      for (let c = 0; c < current.matrix[r].length; c++) {
+        if (!current.matrix[r][c]) continue;
+        const gy = current.y + r;
+        const gx = current.x + c;
+        if (gy >= 0 && gy < ROWS && gx >= 0 && gx < COLS) {
+          grid[gy][gx] = current.type;
+        }
+      }
+    }
+    sfx.lock();
+
+    // Check full rows
+    const full = [];
+    for (let r = 0; r < ROWS; r++) {
+      if (grid[r].every(cell => cell !== null)) full.push(r);
+    }
+
+    if (full.length > 0) {
+      flashRows = full;
+      flashTimer = 170;
+      const oldLevel = level;
+      linesCleared += full.length;
+      score += LINE_POINTS[full.length] * level;
+      level = Math.floor(linesCleared / 10) + 1;
+      sfx.clear(full.length);
+      if (level > oldLevel) setTimeout(() => sfx.levelUp(), 140);
+      updateHUD();
+      current = null;
+    } else {
+      spawnPiece();
+    }
+  }
+
+  function finishLineClear() {
+    const keep = grid.filter((_, r) => !flashRows.includes(r));
+    while (keep.length < ROWS) {
+      keep.unshift(Array(COLS).fill(null));
+    }
+    grid = keep;
+    flashRows = [];
+    spawnPiece();
+  }
+
+  function formatTime(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateHUD() {
+    scoreDisplay.textContent = score.toLocaleString('en-US');
+    levelDisplay.textContent = `Level ${level}`;
+    timeDisplay.textContent = formatTime(elapsedMs);
+  }
+
+  const CAM_ICON_SVG = '<svg class="btn-cam-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>';
+
+  function setBtnLabel(btn, mainText, subText = '', withCamIcon = false) {
+    const icon = withCamIcon ? CAM_ICON_SVG : '';
+    const sub = subText ? `<span class="btn-sub">${subText}</span>` : '';
+    btn.innerHTML = `<span class="btn-row">${icon}<span>${mainText}</span></span>${sub}`;
+  }
+
+  function setOverlay(mode, message = '') {
+    if (mode === 'hidden') {
+      boardOverlay.classList.add('hidden');
+      return;
+    }
+    boardOverlay.classList.remove('hidden');
+    if (mode === 'idle') {
+      overlayTitle.textContent = 'HANDYTRIS';
+      overlayTitle.className = 'overlay-title accent';
+      overlaySub.innerHTML = 'Fist on grid: L/R moves, up slows, down drops.<br>Open palm rotates via webcam.';
+      overlayStats.style.display = 'none';
+      setBtnLabel(startCamBtn, 'Play with camera', '(allow camera)', true);
+      startCamBtn.style.display = 'flex';
+      restartBtn.style.display = 'none';
+      overlayHint.textContent = 'Hand-gesture control only · Auto-pauses if hand leaves frame';
+    } else if (mode === 'paused') {
+      overlayTitle.textContent = 'PAUSED';
+      overlayTitle.className = 'overlay-title';
+      overlaySub.textContent = message || 'Game is paused.';
+      overlayStats.style.display = 'none';
+      setBtnLabel(startCamBtn, '▶ Resume');
+      startCamBtn.style.display = 'flex';
+      setBtnLabel(restartBtn, '↻ Restart');
+      restartBtn.style.display = 'flex';
+      overlayHint.textContent = pauseReason === 'hand_lost'
+        ? 'Show your hand to auto-resume'
+        : 'Press Pause or click Resume to continue';
+    } else if (mode === 'gameover') {
+      overlayTitle.textContent = 'GAME OVER';
+      overlayTitle.className = 'overlay-title pink';
+      overlaySub.textContent = 'Ready for another round?';
+      overlayStats.style.display = 'flex';
+      finalScore.textContent = score.toLocaleString('en-US');
+      finalLevel.textContent = level;
+      finalTime.textContent = formatTime(elapsedMs);
+      setBtnLabel(startCamBtn, '↻ Play again', '(camera)', false);
+      startCamBtn.style.display = 'flex';
+      restartBtn.style.display = 'none';
+      overlayHint.textContent = 'Keep your hand inside the camera frame';
+    } else if (mode === 'cam_error') {
+      overlayTitle.textContent = 'Camera unavailable';
+      overlayTitle.className = 'overlay-title pink';
+      overlaySub.textContent = message;
+      overlayStats.style.display = 'none';
+      setBtnLabel(startCamBtn, '↻ Retry camera', '(allow camera)', false);
+      startCamBtn.style.display = 'flex';
+      restartBtn.style.display = 'none';
+      overlayHint.textContent = 'Open via http://localhost or https:// for webcam access';
+    }
+  }
+
+  function resetGameState() {
+    grid = createEmptyGrid();
+    bag = [];
+    current = null;
+    nextType = null;
+    score = 0;
+    linesCleared = 0;
+    level = 1;
+    elapsedMs = 0;
+    dropAccumMs = 0;
+    softDropActive = false;
+    slowDropActive = false;
+    flashRows = [];
+    flashTimer = 0;
+    pauseReason = null;
+    updateHUD();
+    spawnPiece();
+  }
+
+  function startNewGame(useCamera) {
+    sfx.unlock();
+    cameraMode = useCamera;
+    resetGameState();
+    gameState = 'playing';
+    pauseReason = null;
+    pauseBtn.textContent = '⏸ Pause';
+    setOverlay('hidden');
+    updateBezel(useCamera ? 'CAM ACTIVE' : 'KEY MODE', useCamera ? 'active' : '');
+    if (!useCamera) {
+      stopCamera();
+      resetGestureTracker();
+    }
+  }
+
+  function togglePause(reason = 'manual') {
+    if (gameState === 'playing') {
+      gameState = 'paused';
+      pauseReason = reason;
+      pauseBtn.textContent = '▶ Play';
+      softDropActive = false;
+      slowDropActive = false;
+      sfx.pause();
+      if (reason === 'hand_lost') {
+        setOverlay('paused', 'Hand not detected for over 1.5s.');
+        updateBezel('HAND LOST', 'warn');
+      } else {
+        setOverlay('paused', 'Game is paused.');
+        updateBezel('PAUSED', 'warn');
+      }
+    } else if (gameState === 'paused') {
+      gameState = 'playing';
+      pauseReason = null;
+      pauseBtn.textContent = '⏸ Pause';
+      sfx.resume();
+      setOverlay('hidden');
+      updateBezel(cameraMode ? 'CAM ACTIVE' : 'KEY MODE', cameraMode ? 'active' : '');
+      lastHandSeenTime = performance.now();
+    }
+  }
+
+  function triggerGameOver() {
+    gameState = 'gameover';
+    pauseReason = null;
+    softDropActive = false;
+    slowDropActive = false;
+    sfx.gameOver();
+    setOverlay('gameover');
+    updateBezel('GAME OVER', 'warn');
+  }
+
+  function updateBezel(text, ledClass) {
+    bezelText.textContent = text;
+    statusLed.className = 'status-led' + (ledClass ? ' ' + ledClass : '');
+  }
+
+  /* =========================================================
+     3. Canvas Sizing & High-DPI Rendering
+     ========================================================= */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const bRect = boardCanvas.getBoundingClientRect();
+    if (bRect.width > 0 && bRect.height > 0) {
+      boardCanvas.width = Math.round(bRect.width * dpr);
+      boardCanvas.height = Math.round(bRect.height * dpr);
+      boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const nRect = nextCanvas.getBoundingClientRect();
+    if (nRect.width > 0 && nRect.height > 0) {
+      nextCanvas.width = Math.round(nRect.width * dpr);
+      nextCanvas.height = Math.round(nRect.height * dpr);
+      nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const cRect = camCanvas.getBoundingClientRect();
+    if (cRect.width > 0 && cRect.height > 0) {
+      camCanvas.width = Math.round(cRect.width * dpr);
+      camCanvas.height = Math.round(cRect.height * dpr);
+      camCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    drawBoard();
+    drawNext();
+    drawCamView(null, 'idle');
+  }
+
+  function drawBlock(ctx, x, y, size, color, isGhost = false) {
+    const gap = Math.max(1.2, size * 0.06);
+    const bx = x + gap;
+    const by = y + gap;
+    const bs = size - gap * 2;
+    const r = Math.max(2.5, bs * 0.2);
+
+    if (isGhost) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.3, bs * 0.085);
+      ctx.setLineDash([Math.max(3, bs * 0.22), Math.max(2, bs * 0.14)]);
+      roundRectPath(ctx, bx + 1, by + 1, bs - 2, bs - 2, r);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    ctx.fillStyle = color;
+    roundRectPath(ctx, bx, by, bs, bs, r);
+    ctx.fill();
+
+    // Subtle molded highlight & bottom shadow for crisp tactile block look
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    roundRectPath(ctx, bx + bs * 0.09, by + bs * 0.07, bs * 0.82, bs * 0.24, r * 0.5);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    roundRectPath(ctx, bx + bs * 0.08, by + bs * 0.72, bs * 0.84, bs * 0.2, r * 0.45);
+    ctx.fill();
+  }
+
+  function drawBoard() {
+    const w = boardCanvas.clientWidth;
+    const h = boardCanvas.clientHeight;
+    if (!w || !h) return;
+
+    boardCtx.fillStyle = '#0e0817';
+    boardCtx.fillRect(0, 0, w, h);
+
+    const cellW = w / COLS;
+    const cellH = h / ROWS;
+    const cell = Math.min(cellW, cellH);
+    const offX = (w - cell * COLS) / 2;
+    const offY = (h - cell * ROWS) / 2;
+
+    // Empty rounded grid cells
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const gap = Math.max(1, cell * 0.055);
+        boardCtx.fillStyle = '#191128';
+        roundRectPath(boardCtx, offX + c * cell + gap, offY + r * cell + gap, cell - gap * 2, cell - gap * 2, Math.max(2, cell * 0.18));
+        boardCtx.fill();
+      }
+    }
+
+    // Locked blocks
+    for (let r = 0; r < ROWS; r++) {
+      const isFlashing = flashRows.includes(r);
+      for (let c = 0; c < COLS; c++) {
+        const t = grid[r][c];
+        if (!t) continue;
+        if (isFlashing) {
+          drawBlock(boardCtx, offX + c * cell, offY + r * cell, cell, '#ffffff');
+        } else {
+          drawBlock(boardCtx, offX + c * cell, offY + r * cell, cell, COLORS[t]);
+        }
+      }
+    }
+
+    // Ghost & Active piece
+    if (current && gameState !== 'idle') {
+      const gy = getGhostY();
+      const col = COLORS[current.type];
+      for (let r = 0; r < current.matrix.length; r++) {
+        for (let c = 0; c < current.matrix[r].length; c++) {
+          if (!current.matrix[r][c]) continue;
+          const py = gy + r;
+          const px = current.x + c;
+          if (py >= 0) {
+            drawBlock(boardCtx, offX + px * cell, offY + py * cell, cell, col, true);
+          }
+        }
+      }
+      for (let r = 0; r < current.matrix.length; r++) {
+        for (let c = 0; c < current.matrix[r].length; c++) {
+          if (!current.matrix[r][c]) continue;
+          const py = current.y + r;
+          const px = current.x + c;
+          if (py >= 0) {
+            drawBlock(boardCtx, offX + px * cell, offY + py * cell, cell, col, false);
+          }
+        }
+      }
+    }
+  }
+
+  function drawNext() {
+    const w = nextCanvas.clientWidth;
+    const h = nextCanvas.clientHeight;
+    if (!w || !h) return;
+    nextCtx.clearRect(0, 0, w, h);
+    if (!nextType) return;
+
+    const m = SHAPES[nextType];
+    let minR = 99, maxR = -1, minC = 99, maxC = -1;
+    for (let r = 0; r < m.length; r++) {
+      for (let c = 0; c < m[r].length; c++) {
+        if (m[r][c]) {
+          if (r < minR) minR = r;
+          if (r > maxR) maxR = r;
+          if (c < minC) minC = c;
+          if (c > maxC) maxC = c;
+        }
+      }
+    }
+    const pw = maxC - minC + 1;
+    const ph = maxR - minR + 1;
+    const cell = Math.min(w / Math.max(pw, 3.2), h / Math.max(ph, 2.3)) * 0.9;
+    const startX = (w - pw * cell) / 2;
+    const startY = (h - ph * cell) / 2;
+    const col = COLORS[nextType];
+
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        if (m[r][c]) {
+          drawBlock(nextCtx, startX + (c - minC) * cell, startY + (r - minR) * cell, cell, col);
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+     4. MediaPipe Hand Landmarker & Gesture Controller
+        - Pure black background (#090111) + compact green skeleton
+        - Fist (move): relative anchor drag left/right/down
+        - Open Palm (rotate): 1x rotation with debounce latch
+        - Auto-pause if hand missing > 1.5s in camera mode
+     ========================================================= */
+  const camVideo = document.getElementById('camVideo');
+  const camCanvas = document.getElementById('camCanvas');
+  const camCtx = camCanvas.getContext('2d');
+  const camStatusPill = document.getElementById('camStatusPill');
+
+  const cardMove = document.getElementById('cardMove');
+  const cardRotate = document.getElementById('cardRotate');
+  const arrowLeft = document.getElementById('arrowLeft');
+  const arrowRight = document.getElementById('arrowRight');
+  const arrowDown = document.getElementById('arrowDown');
+
+  const HAND_CONNECTIONS = [
+    [0,1],[1,2],[2,3],[3,4],       // thumb
+    [0,5],[5,6],[6,7],[7,8],       // index
+    [0,9],[9,10],[10,11],[11,12],  // middle
+    [0,13],[13,14],[14,15],[15,16],// ring
+    [0,17],[17,18],[18,19],[19,20],// pinky
+    [5,9],[9,13],[13,17]           // palm bridge
+  ];
+
+  // Compact idle skeleton coordinates (matches our v7 mockup ~50% reticle)
+  const IDLE_HAND = [
+    [0.50, 0.88],
+    [0.37, 0.78],[0.27, 0.66],[0.19, 0.54],[0.12, 0.43],
+    [0.39, 0.62],[0.35, 0.45],[0.33, 0.30],[0.32, 0.16],
+    [0.49, 0.60],[0.49, 0.42],[0.49, 0.25],[0.49, 0.10],
+    [0.59, 0.62],[0.63, 0.45],[0.66, 0.30],[0.68, 0.16],
+    [0.68, 0.67],[0.75, 0.54],[0.81, 0.42],[0.87, 0.31]
+  ];
+
+  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+
+  let handLandmarker = null;
+  let visionLib = null;
+  let visionFiles = null;
+  let usingGpu = false;
+  let camStream = null;
+  let camRunning = false;
+  let camBusy = false;
+  let lastVideoTime = -1;
+  let lastDetectMs = 0;
+  let lastHandSeenTime = 0;
+  let handReturnSince = 0;
+
+  // Coordinate-grid control constants (mirrored hand coords 0..1 around center 0.5, 0.5)
+  const GRID_GAIN = 1.65;
+  const DEAD_X = 0.085;
+  const DEAD_Y = 0.085;
+
+  // Gesture state machine
+  let currentGesture = 'none'; // 'none' | 'fist' | 'open_palm'
+  let pendingGesture = 'none';
+  let pendingFrames = 0;
+  let smoothCenter = null;
+  let activeZone = { x: 0, y: 0 }; // x: -1 left, 0 neutral, +1 right; y: -1 slow, 0 neutral, +1 fast
+  let lastMoveMs = 0;
+  let lastRotateMs = 0;
+  let rotateArmed = true;
+  let neutralFrames = 0;
+  let activeArrow = null;
+  let activeArrowUntil = 0;
+  let rotateFlashUntil = 0;
+  let lastLandmarks = null;
+
+  function setCamPill(text, cls = '') {
+    camStatusPill.textContent = text;
+    camStatusPill.className = 'cam-pill-status' + (cls ? ' ' + cls : '');
+  }
+
+  function resetGestureTracker() {
+    currentGesture = 'none';
+    pendingGesture = 'none';
+    pendingFrames = 0;
+    smoothCenter = null;
+    activeZone = { x: 0, y: 0 };
+    rotateArmed = true;
+    neutralFrames = 0;
+    softDropActive = false;
+    slowDropActive = false;
+    lastLandmarks = null;
+    activeArrow = null;
+    updateGestureCards();
+  }
+
+  function dist2(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  function classifyGesture(lm) {
+    const wrist = lm[0];
+    const palmSize = Math.max(0.06, dist2(wrist, lm[9]));
+
+    // Finger tip / PIP ratios relative to wrist (scale-invariant)
+    const fingerPairs = [
+      [8, 6],   // index
+      [12, 10], // middle
+      [16, 14], // ring
+      [20, 18]  // pinky
+    ];
+
+    let extendedCount = 0;
+    let curledCount = 0;
+    let tipDistSum = 0;
+
+    for (const [tipIdx, pipIdx] of fingerPairs) {
+      const tipD = dist2(lm[tipIdx], wrist);
+      const pipD = dist2(lm[pipIdx], wrist);
+      tipDistSum += tipD;
+      const ratio = tipD / Math.max(0.001, pipD);
+      if (ratio > 1.15 && tipD > palmSize * 1.12) {
+        extendedCount++;
+      } else if (ratio < 1.04 || tipD < palmSize * 1.02) {
+        curledCount++;
+      }
+    }
+
+    // Thumb check
+    const thumbExt = dist2(lm[4], lm[17]) > dist2(lm[3], lm[17]) * 1.08 && dist2(lm[4], lm[5]) > palmSize * 0.42;
+
+    // Spread check between adjacent fingertips for wide-open splayed 5-finger palm
+    const s1 = dist2(lm[4], lm[8]);
+    const s2 = dist2(lm[8], lm[12]);
+    const s3 = dist2(lm[12], lm[16]);
+    const s4 = dist2(lm[16], lm[20]);
+    const avgSpread = (s1 + s2 + s3 + s4) / 4;
+
+    if (extendedCount === 4 && thumbExt && avgSpread > palmSize * 0.25) {
+      return { gesture: 'open_palm', palmSize };
+    }
+
+    const avgTip = tipDistSum / 4;
+    if (curledCount >= 3 && avgTip < palmSize * 1.08) {
+      return { gesture: 'fist', palmSize };
+    }
+
+    return { gesture: 'none', palmSize };
+  }
+
+  function processHandLandmarks(rawLm, now) {
+    // Mirror horizontally so moving your hand right -> right on screen
+    const lm = rawLm.map(p => ({ x: 1 - p.x, y: p.y, z: p.z }));
+    // Phones deliver portrait frames. Rescale x so hand proportions match
+    // the 4:3 desktop frames the gesture thresholds were tuned on
+    const fixX = camVideo.videoHeight
+      ? (camVideo.videoWidth / camVideo.videoHeight) / (4 / 3)
+      : 1;
+    const shape = lm.map(p => ({ x: p.x * fixX, y: p.y, z: p.z }));
+    lastLandmarks = shape;
+
+    // Hand center (average of wrist + 4 knuckles)
+    const cx = (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5;
+    const cy = (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5;
+
+    if (!smoothCenter) {
+      smoothCenter = { x: cx, y: cy };
+    } else {
+      const alpha = 0.36;
+      smoothCenter.x += (cx - smoothCenter.x) * alpha;
+      smoothCenter.y += (cy - smoothCenter.y) * alpha;
+    }
+
+    const { gesture, palmSize } = classifyGesture(shape);
+
+    // Debounce / hysteresis: require 3 consecutive frames to switch gesture
+    if (gesture === pendingGesture) {
+      pendingFrames++;
+    } else {
+      pendingGesture = gesture;
+      pendingFrames = 1;
+    }
+
+    if (pendingFrames >= 3 && currentGesture !== pendingGesture) {
+      const prev = currentGesture;
+      currentGesture = pendingGesture;
+
+      if (currentGesture !== 'fist') {
+        activeZone = { x: 0, y: 0 };
+        softDropActive = false;
+        slowDropActive = false;
+      }
+
+      if (currentGesture === 'open_palm' && prev !== 'open_palm') {
+        if (gameState === 'playing' && rotateArmed && (now - lastRotateMs) > 420) {
+          rotateCurrent();
+          lastRotateMs = now;
+          rotateArmed = false;
+          rotateFlashUntil = now + 280;
+        }
+      }
+    }
+
+    // Re-arm rotation latch after leaving open palm for a couple of frames
+    if (currentGesture !== 'open_palm') {
+      neutralFrames++;
+      if (neutralFrames >= 3) rotateArmed = true;
+    } else {
+      neutralFrames = 0;
+    }
+
+    // Coordinate-grid continuous control around center (0.5, 0.5)
+    const dx = smoothCenter.x - 0.5;
+    const dy = smoothCenter.y - 0.5;
+    const zx = dx > DEAD_X ? 1 : dx < -DEAD_X ? -1 : 0;
+    const zy = dy > DEAD_Y ? 1 : dy < -DEAD_Y ? -1 : 0;
+    activeZone = { x: zx, y: zy };
+
+    if (gameState === 'playing' && currentGesture === 'fist') {
+      // Horizontal: continuous auto-repeat right/left when outside center deadzone
+      if (zx !== 0) {
+        const excess = Math.min(1, (Math.abs(dx) - DEAD_X) / 0.16);
+        const repeatMs = 260 - excess * 150; // 260ms just past border -> 110ms further out
+        if ((now - lastMoveMs) >= repeatMs) {
+          moveHorizontal(zx);
+          lastMoveMs = now;
+          activeArrow = zx > 0 ? 'right' : 'left';
+          activeArrowUntil = now + 180;
+        }
+      }
+
+      // Vertical: up = brake / slow motion, down = fast soft drop
+      if (zy === 1) {
+        softDropActive = true;
+        slowDropActive = false;
+        activeArrow = 'down';
+        activeArrowUntil = now + 160;
+      } else if (zy === -1) {
+        slowDropActive = true;
+        softDropActive = false;
+      } else {
+        softDropActive = false;
+        slowDropActive = false;
+      }
+    } else {
+      softDropActive = false;
+      slowDropActive = false;
+    }
+
+    updateGestureCards(now);
+  }
+
+  function updateGestureCards(now = performance.now()) {
+    const isMove = currentGesture === 'fist';
+    const isRot = now < rotateFlashUntil || currentGesture === 'open_palm';
+
+    cardMove.classList.toggle('active', isMove);
+    cardRotate.classList.toggle('active-rotate', isRot);
+
+    const litDir = now < activeArrowUntil ? activeArrow : null;
+    arrowLeft.classList.toggle('lit', litDir === 'left');
+    arrowRight.classList.toggle('lit', litDir === 'right');
+    arrowDown.classList.toggle('lit', litDir === 'down' || softDropActive);
+  }
+
+  function drawCornerBrackets(ctx, x, y, w, h, color, lineW) {
+    const len = Math.max(7, Math.min(w, h) * 0.24);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineW;
+    ctx.lineCap = 'square';
+    ctx.beginPath();
+    // top-left
+    ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+    // top-right
+    ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+    // bottom-left
+    ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
+    // bottom-right
+    ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
+    ctx.stroke();
+  }
+
+  function drawCoordinateGrid(ctx, w, h, hasHand) {
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const dzHalfW = DEAD_X * w * GRID_GAIN;
+    const dzHalfH = DEAD_Y * h * GRID_GAIN;
+    const dzL = cx - dzHalfW;
+    const dzR = cx + dzHalfW;
+    const dzT = cy - dzHalfH;
+    const dzB = cy + dzHalfH;
+
+    // 1. Active directional zone translucent highlight (when fist is active or hand is off-center)
+    if (hasHand && currentGesture === 'fist') {
+      if (activeZone.x === -1) {
+        ctx.fillStyle = 'rgba(73, 230, 221, 0.13)';
+        ctx.fillRect(0, 0, dzL, h);
+      } else if (activeZone.x === 1) {
+        ctx.fillStyle = 'rgba(73, 230, 221, 0.13)';
+        ctx.fillRect(dzR, 0, w - dzR, h);
+      }
+      if (activeZone.y === -1) {
+        ctx.fillStyle = 'rgba(245, 193, 86, 0.14)';
+        ctx.fillRect(0, 0, w, dzT);
+      } else if (activeZone.y === 1) {
+        ctx.fillStyle = 'rgba(73, 230, 221, 0.14)';
+        ctx.fillRect(0, dzB, w, h - dzB);
+      }
+    }
+
+    // 2. Subtle background coordinate grid lines
+    ctx.strokeStyle = 'rgba(73, 230, 221, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const step = Math.max(16, Math.min(w, h) / 6);
+    for (let x = cx; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let x = cx - step; x > 0; x -= step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = cy; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    for (let y = cy - step; y > 0; y -= step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+
+    // 3. Primary X / Y center axes
+    ctx.strokeStyle = 'rgba(73, 230, 221, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+    ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+    ctx.stroke();
+
+    // 4. Neutral center deadzone rectangle
+    ctx.save();
+    ctx.strokeStyle = (hasHand && currentGesture === 'fist' && activeZone.x === 0 && activeZone.y === 0)
+      ? 'rgba(84, 240, 150, 0.65)'
+      : 'rgba(73, 230, 221, 0.34)';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 3]);
+    roundRectPath(ctx, dzL, dzT, dzHalfW * 2, dzHalfH * 2, 5);
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Center origin dot
+    ctx.fillStyle = 'rgba(73, 230, 221, 0.55)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6. Crisp edge labels (SLOW / DOWN / L / R)
+    ctx.save();
+    ctx.font = '700 8px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const slowLit = hasHand && currentGesture === 'fist' && activeZone.y === -1;
+    const fastLit = hasHand && currentGesture === 'fist' && activeZone.y === 1;
+    const leftLit = hasHand && currentGesture === 'fist' && activeZone.x === -1;
+    const rightLit = hasHand && currentGesture === 'fist' && activeZone.x === 1;
+
+    ctx.fillStyle = slowLit ? '#ffd063' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillText('▲ SLOW', cx, 10);
+
+    ctx.fillStyle = fastLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillText('▼ DOWN', cx, h - 9);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = leftLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillText('◄', 6, cy);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = rightLit ? '#5efaf0' : 'rgba(200, 225, 220, 0.42)';
+    ctx.fillText('►', w - 6, cy);
+    ctx.restore();
+  }
+
+  function drawCamView(landmarks, mode = 'idle') {
+    const w = camCanvas.clientWidth;
+    const h = camCanvas.clientHeight;
+    if (!w || !h) return;
+
+    // Pure dark purple-black screen (strictly matching approved v7 mockup)
+    camCtx.fillStyle = '#090111';
+    camCtx.fillRect(0, 0, w, h);
+
+    // Draw coordinate grid + center crosshair + SLOW/DOWN/L/R zones
+    drawCoordinateGrid(camCtx, w, h, Boolean(landmarks));
+
+    // Compact reticle box representing the hand inside the grid
+    const boxSize = Math.min(w, h) * 0.38;
+    const innerPad = boxSize * 0.14;
+
+    if (landmarks && smoothCenter) {
+      // Compute hand bounding box in normalized mirrored coords
+      let minX = 1, maxX = 0, minY = 1, maxY = 0;
+      for (const p of landmarks) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const span = Math.max(0.08, maxX - minX, maxY - minY);
+      const handCX = (minX + maxX) / 2;
+      const handCY = (minY + maxY) / 2;
+
+      // Exact coordinate-mapped position on grid (matches DEAD_X / DEAD_Y deadzone border pixel-for-pixel!)
+      const rawX = w * 0.5 + (smoothCenter.x - 0.5) * w * GRID_GAIN;
+      const rawY = h * 0.5 + (smoothCenter.y - 0.5) * h * GRID_GAIN;
+      const dotX = Math.max(10, Math.min(w - 10, rawX));
+      const dotY = Math.max(10, Math.min(h - 10, rawY));
+      const clampedX = Math.max(boxSize * 0.54, Math.min(w - boxSize * 0.54, dotX));
+      const clampedY = Math.max(boxSize * 0.54, Math.min(h - boxSize * 0.54, dotY));
+      const bx = clampedX - boxSize / 2;
+      const by = clampedY - boxSize / 2;
+
+      // Bracket & line tint by gesture / active vertical mode
+      const accent = currentGesture === 'fist'
+        ? (activeZone.y === -1 ? '#f5c156' : '#49e6dd')
+        : currentGesture === 'open_palm'
+          ? '#a6ffda'
+          : '#3cd07d';
+
+      // Guide vector line from center crosshair to live hand coordinate dot
+      camCtx.save();
+      camCtx.strokeStyle = currentGesture === 'fist'
+        ? (activeZone.y === -1 ? 'rgba(245, 193, 86, 0.55)' : 'rgba(73, 230, 221, 0.55)')
+        : 'rgba(60, 208, 125, 0.35)';
+      camCtx.lineWidth = 1.2;
+      camCtx.setLineDash([2.5, 2.5]);
+      camCtx.beginPath();
+      camCtx.moveTo(w * 0.5, h * 0.5);
+      camCtx.lineTo(dotX, dotY);
+      camCtx.stroke();
+      camCtx.restore();
+
+      drawCornerBrackets(camCtx, bx, by, boxSize, boxSize, accent, 1.8);
+
+      const scale = (boxSize - innerPad * 2) / span;
+      const toSX = p => clampedX + (p.x - handCX) * scale;
+      const toSY = p => clampedY + (p.y - handCY) * scale;
+
+      // Skeleton lines
+      camCtx.strokeStyle = accent;
+      camCtx.lineWidth = 1.4;
+      camCtx.lineCap = 'round';
+      camCtx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        camCtx.moveTo(toSX(landmarks[a]), toSY(landmarks[a]));
+        camCtx.lineTo(toSX(landmarks[b]), toSY(landmarks[b]));
+      }
+      camCtx.stroke();
+
+      // Joints
+      for (let i = 0; i < landmarks.length; i++) {
+        const px = toSX(landmarks[i]);
+        const py = toSY(landmarks[i]);
+        camCtx.beginPath();
+        if (i === 0) {
+          camCtx.fillStyle = '#effff6';
+          camCtx.arc(px, py, 2.5, 0, Math.PI * 2);
+        } else {
+          camCtx.fillStyle = accent;
+          camCtx.arc(px, py, (i % 4 === 0) ? 1.8 : 1.2, 0, Math.PI * 2);
+        }
+        camCtx.fill();
+      }
+
+      // Live glowing coordinate pointer dot showing exact position on the grid
+      camCtx.beginPath();
+      camCtx.fillStyle = accent;
+      camCtx.arc(dotX, dotY, 3.6, 0, Math.PI * 2);
+      camCtx.fill();
+      camCtx.beginPath();
+      camCtx.fillStyle = '#ffffff';
+      camCtx.arc(dotX, dotY, 1.5, 0, Math.PI * 2);
+      camCtx.fill();
+    } else {
+      // Idle/searching emblem — compact centered green wireframe hand inside brackets on the grid
+      const idleBox = Math.min(w, h) * 0.44;
+      const idlePad = idleBox * 0.14;
+      const bx = (w - idleBox) / 2;
+      const by = (h - idleBox) / 2;
+      const alpha = mode === 'searching' ? (0.45 + 0.35 * Math.sin(performance.now() * 0.006)) : 0.88;
+      camCtx.save();
+      camCtx.globalAlpha = alpha;
+      drawCornerBrackets(camCtx, bx, by, idleBox, idleBox, '#38c776', 1.7);
+
+      const sx = x => bx + idlePad + x * (idleBox - idlePad * 2);
+      const sy = y => by + idlePad + y * (idleBox - idlePad * 2);
+
+      camCtx.strokeStyle = '#38c776';
+      camCtx.lineWidth = 1.3;
+      camCtx.lineCap = 'round';
+      camCtx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        camCtx.moveTo(sx(IDLE_HAND[a][0]), sy(IDLE_HAND[a][1]));
+        camCtx.lineTo(sx(IDLE_HAND[b][0]), sy(IDLE_HAND[b][1]));
+      }
+      camCtx.stroke();
+
+      for (let i = 0; i < IDLE_HAND.length; i++) {
+        camCtx.beginPath();
+        camCtx.fillStyle = i === 0 ? '#effff6' : '#45e08a';
+        camCtx.arc(sx(IDLE_HAND[i][0]), sy(IDLE_HAND[i][1]), i === 0 ? 2.5 : 1.35, 0, Math.PI * 2);
+        camCtx.fill();
+      }
+      camCtx.restore();
+    }
+  }
+
+  async function initMediaPipe() {
+    if (handLandmarker) return true;
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const fileset = await vision.FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+    );
+    visionLib = vision;
+    visionFiles = fileset;
+
+    // Mobile GPU delegates often fail at inference time, so phones use CPU
+    if (!IS_MOBILE) {
+      try {
+        handLandmarker = await createLandmarker('GPU');
+        usingGpu = true;
+        return true;
+      } catch (err) {
+        console.warn('GPU delegate failed, using CPU:', err);
+      }
+    }
+    handLandmarker = await createLandmarker('CPU');
+    usingGpu = false;
+    return true;
+  }
+
+  function createLandmarker(delegate) {
+    return visionLib.HandLandmarker.createFromOptions(visionFiles, {
+      baseOptions: {
+        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+        delegate
+      },
+      runningMode: 'VIDEO',
+      numHands: 1,
+      minHandDetectionConfidence: 0.55,
+      minHandPresenceConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+  }
+
+  async function switchToCpu() {
+    const old = handLandmarker;
+    handLandmarker = null;
+    usingGpu = false;
+    try {
+      if (old) old.close();
+    } catch (e) { /* already broken */ }
+    try {
+      handLandmarker = await createLandmarker('CPU');
+    } catch (err) {
+      console.error('CPU delegate failed:', err);
+      setCamPill('CV ERROR', 'err');
+    }
+  }
+
+  async function openCamera() {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    camVideo.srcObject = camStream;
+    await camVideo.play();
+  }
+
+  // Keep the screen on: during gesture play nobody touches the phone
+  async function keepAwake() {
+    try {
+      if (navigator.wakeLock) await navigator.wakeLock.request('screen');
+    } catch (e) { /* not critical */ }
+  }
+
+  // Phones suspend or kill the camera when the browser goes to the background
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) {
+      if (gameState === 'playing') togglePause('manual');
+      return;
+    }
+    if (!camRunning || !camStream) return;
+    keepAwake();
+    try {
+      if (camStream.getTracks().some(t => t.readyState === 'ended')) {
+        await openCamera();
+      } else {
+        await camVideo.play();
+      }
+    } catch (err) {
+      console.error('Camera restore failed:', err);
+      stopCamera();
+      setOverlay('cam_error', 'The camera stopped. Tap Retry to turn it on again.');
+    }
+  });
+
+  async function startCameraAndPlay() {
+    if (camBusy) return;
+    sfx.unlock();
+
+    // Check secure context requirement for getUserMedia
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCamPill('NO CAM API', 'err');
+      setOverlay(
+        'cam_error',
+        'Webcam access is blocked by the browser. Open this file via http://localhost or https:// (file:// cannot access the camera).'
+      );
+      return;
+    }
+
+    camBusy = true;
+    setCamPill('LOADING...', 'warn');
+    updateBezel('LOADING CV', 'warn');
+    setBtnLabel(startCamBtn, 'Starting camera...', 'please wait');
+
+    try {
+      if (!camStream) await openCamera();
+      await initMediaPipe();
+      camRunning = true;
+      keepAwake();
+      lastHandSeenTime = performance.now();
+      handReturnSince = 0;
+      setCamPill('SHOW HAND', 'warn');
+      startNewGame(true);
+    } catch (err) {
+      console.error('Camera / MediaPipe error:', err);
+      stopCamera();
+      setCamPill('CAM ERROR', 'err');
+      updateBezel('CAM ERROR', 'warn');
+      const msg = err && err.name === 'NotAllowedError'
+        ? 'Camera access was denied. Please allow camera permission in your browser settings and try again.'
+        : `Could not start the webcam or hand-tracking model (${err && err.name}: ${err && err.message}).`;
+      setOverlay('cam_error', msg);
+    } finally {
+      camBusy = false;
+    }
+  }
+
+  function stopCamera() {
+    camRunning = false;
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    camVideo.srcObject = null;
+    setCamPill('CAM OFF', '');
+  }
+
+  function runHandDetection(now) {
+    if (!camRunning || !handLandmarker || camVideo.readyState < 2) {
+      drawCamView(null, 'idle');
+      return;
+    }
+
+    // Throttle CV to ~22 fps to keep phones cool and game at 60 fps
+    if (now - lastDetectMs >= 45 && camVideo.currentTime !== lastVideoTime) {
+      lastDetectMs = now;
+      lastVideoTime = camVideo.currentTime;
+      let result;
+      try {
+        result = handLandmarker.detectForVideo(camVideo, now);
+      } catch (err) {
+        console.error('Detection failed:', err);
+        if (usingGpu) switchToCpu();
+        else setCamPill('CV ERROR', 'err');
+        return;
+      }
+
+      if (result && result.landmarks && result.landmarks.length > 0) {
+        lastHandSeenTime = now;
+        if (!handReturnSince) handReturnSince = now;
+
+        processHandLandmarks(result.landmarks[0], now);
+        const label = currentGesture === 'fist'
+          ? (activeZone.y === -1
+              ? 'SLOW'
+              : activeZone.y === 1
+                ? 'FAST DOWN'
+                : activeZone.x === -1
+                  ? 'MOVE LEFT'
+                  : activeZone.x === 1
+                    ? 'MOVE RIGHT'
+                    : 'CENTER')
+          : currentGesture === 'open_palm'
+            ? 'PALM · ROTATE'
+            : 'HAND OK';
+        setCamPill(label, 'ok');
+        if (gameState === 'playing') updateBezel('HAND LOCKED', 'hand');
+
+        // Auto-resume if previously auto-paused due to lost hand
+        if (gameState === 'paused' && pauseReason === 'hand_lost' && (now - handReturnSince) > 350) {
+          togglePause('hand_lost');
+        }
+      } else {
+        handReturnSince = 0;
+        lastLandmarks = null;
+        softDropActive = false;
+        slowDropActive = false;
+        currentGesture = 'none';
+        pendingGesture = 'none';
+        pendingFrames = 0;
+        activeZone = { x: 0, y: 0 };
+        updateGestureCards(now);
+
+        const missingMs = now - lastHandSeenTime;
+        if (cameraMode && gameState === 'playing' && missingMs > 1500) {
+          setCamPill('NO HAND', 'warn');
+          togglePause('hand_lost');
+        } else {
+          setCamPill('SHOW HAND', 'warn');
+          if (gameState === 'playing') updateBezel('SEARCHING...', 'warn');
+        }
+      }
+    }
+
+    drawCamView(lastLandmarks, lastLandmarks ? 'track' : 'searching');
+  }
+
+  /* =========================================================
+     5. Controls (Camera-only gameplay; Pause & Mute utilities)
+     ========================================================= */
+  startCamBtn.addEventListener('click', () => {
+    sfx.unlock();
+    if (gameState === 'paused') {
+      togglePause('manual');
+    } else {
+      startCameraAndPlay();
+    }
+  });
+
+  restartBtn.addEventListener('click', () => {
+    sfx.unlock();
+    if (camRunning) {
+      startNewGame(true);
+    } else {
+      startCameraAndPlay();
+    }
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    sfx.unlock();
+    if (gameState === 'playing' || gameState === 'paused') {
+      togglePause('manual');
+    }
+  });
+
+  muteBtn.addEventListener('click', () => {
+    sfx.unlock();
+    const m = sfx.toggleMute();
+    muteBtn.textContent = m ? '🔇 Mute' : '🔊 SFX';
+  });
+
+  // Only P / Escape pause shortcut (classic D-pad, round button & arrow keys are disabled)
+  document.addEventListener('keydown', e => {
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      sfx.unlock();
+      if (gameState === 'playing' || gameState === 'paused') togglePause('manual');
+    }
+  });
+
+  /* =========================================================
+     6. Main 60 FPS Animation Loop
+     ========================================================= */
+  let lastFrame = performance.now();
+  let lastSecondShown = -1;
+
+  function loop(now) {
+    const dt = Math.min(100, now - lastFrame);
+    lastFrame = now;
+
+    if (gameState === 'playing') {
+      elapsedMs += dt;
+      const curSec = Math.floor(elapsedMs / 1000);
+      if (curSec !== lastSecondShown) {
+        lastSecondShown = curSec;
+        timeDisplay.textContent = formatTime(elapsedMs);
+      }
+
+      if (flashTimer > 0) {
+        flashTimer -= dt;
+        if (flashTimer <= 0) finishLineClear();
+      } else {
+        const base = getDropInterval();
+        const interval = softDropActive
+          ? Math.max(48, base * 0.14)
+          : slowDropActive
+            ? base * 3.2
+            : base;
+        dropAccumMs += dt;
+        if (dropAccumMs >= interval) {
+          dropAccumMs -= interval;
+          stepDown(softDropActive);
+        }
+      }
+    }
+
+    drawBoard();
+    runHandDetection(now);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
