@@ -776,8 +776,8 @@
   .setup-text { min-height: 0; }
   .game-btn.primary, .game-btn.primary * { color: #0e1116; }
   .game-btn .btn-sub { font-size: 13px; }
-  .status-led.warn { background: #ffb454; box-shadow: 0 0 8px #ffb454; }
-  .cam-pill-status.warn { color: #ffb454; }
+  .status-led.warn { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .cam-pill-status.warn { color: var(--accent); }
 
   /* Layout by screen height: nothing in the lower panel may be cut off */
   .gesture-label { display: none; }
@@ -869,7 +869,7 @@
   .stats-capsule .stat-block .stat-label, body.blocks .stats-capsule .stat-block .stat-label { font-size: clamp(11px, 2.1vh, 16px); }
   .stats-capsule .stat-block .stat-value, body.blocks .stats-capsule .stat-block .stat-value { font-size: min(clamp(16px, 3.1vh, 26px), 5.8vw); }
   .setup h2 { min-height: 44px; display: flex; align-items: center; justify-content: center; }
-  :root { --accent: #49e6dd; --accent-rgb: 73, 230, 221; }
+  :root { --accent: #c9d1dc; --accent-rgb: 201, 209, 220; }
   [fill="#49e6dd"] { fill: var(--accent); }
   [stroke="#49e6dd"] { stroke: var(--accent); }
   .board-frame { border-color: rgba(var(--accent-rgb), 0.7); }
@@ -895,10 +895,59 @@
   /* Start button: the same two text sizes on every screen */
   #startCamBtn span { font-size: 14px; }
   #startCamBtn .btn-sub { font-size: 11px; }
-  .cam-slot .pinch-ico { display: none; }
-  body.pinching .cam-slot .pinch-ico { display: block; }
-  body.pinching .cam-slot .pinch-ico ~ .hand-ico { display: none; }
-  body.pinching .cam-slot .gesture-card, body.pinching.blocks .cam-slot span[data-g="fist"] { background: rgba(var(--accent-rgb), 0.4); }
+  .cam-head { justify-content: flex-end; gap: 4px; }
+  .cam-head #camStatusPill { flex: 1 1 0; min-width: 0; }
+  .cam-head .cam-slot { flex: 0 0 clamp(36px, 7vh, 58px); }
+  .cam-head .cam-slot .hand-ico { width: clamp(17px, 3vh, 26px); height: clamp(17px, 3vh, 26px); }
+  .cam-head .cam-slot .gesture-card, .cam-head .cam-slot span[data-g] { gap: 1px; }
+  .cam-head .cam-slot .gesture-card > svg:not(.hand-ico), .cam-head .cam-slot span[data-g] > svg:not(.hand-ico) { width: 13px; height: 13px; flex: 0 0 13px; }
+  .pinch-slot { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #2a303a; color: var(--accent); }
+  /* While pinching only the pinch button lights up */
+  body.pinching .pinch-slot { background: rgba(var(--accent-rgb), 0.35); animation: blink 0.7s ease-in-out infinite; }
+  body.pinching .cam-slot .gesture-card, body.pinching .cam-slot span[data-g] { background: #2a303a !important; animation: none !important; }
+  /* Fist and pinch form one button */
+  .cam-head .cam-slot.pinch-slot { margin-left: -4px; flex-basis: clamp(28px, 5vh, 44px); border-radius: 0 8px 8px 0; }
+  .cam-head .cam-slot:has(+ .pinch-slot) > * { border-radius: 8px 0 0 8px !important; }
+  /* Arrows exactly between fist and pinch */
+  .cam-head .cam-slot:has(+ .pinch-slot) { flex-basis: clamp(40px, 7.4vh, 60px); }
+  .cam-head .cam-slot:has(+ .pinch-slot) > * { justify-content: flex-end; gap: 5px; padding-right: 2px; }
+  .cam-head .cam-slot.pinch-slot { justify-content: flex-start; padding-left: 3px; flex-basis: clamp(26px, 4.6vh, 36px); }
+  .bezel-status .swatches { gap: 5px; }
+  .gesture-group { display: flex; flex: 0 0 auto; border-radius: 8px; background: #2a303a; }
+  .gesture-group .cam-slot, .gesture-group .cam-slot.pinch-slot { margin: 0; padding: 0; flex: 0 0 auto; width: auto; background: none; }
+  .gesture-group .cam-slot > *, .gesture-group .cam-slot:has(+ .pinch-slot) > * { padding: 0 4px; justify-content: center; border-radius: 8px !important; background: none; gap: 5px; }
+  .gesture-group .cam-slot.pinch-slot { padding: 0 4px; border-radius: 8px; }
+  .gesture-group .cam-slot .gesture-card.active, .gesture-group .cam-slot .gesture-card.active-rotate, .gesture-group .cam-slot span[data-g].on { background: rgba(var(--accent-rgb), 0.3); }
+  body.pinching .gesture-group .pinch-slot { background: rgba(var(--accent-rgb), 0.35); }
+  body.pinching .gesture-group .gesture-card, body.pinching .gesture-group span[data-g] { background: none !important; }
+  .gesture-group .cam-slot .hand-ico { width: clamp(20px, 3.4vh, 28px); height: clamp(20px, 3.4vh, 28px); flex: 0 0 auto; }
+  .gesture-group .cam-slot .gesture-card > svg:not(.hand-ico), .gesture-group .cam-slot span[data-g] > svg:not(.hand-ico) { width: 16px; height: 16px; flex: 0 0 16px; }
+  .gesture-group .cam-slot > *, .gesture-group .cam-slot:has(+ .pinch-slot) > *, .gesture-group .cam-slot.pinch-slot { padding-left: 3px; padding-right: 3px; }
+  .gesture-group .pinch-slot .hand-ico { transform: translateX(-10%) scale(1.25); } /* the glyph sits right of its box center */
+  /* Three icons only, in equal cells */
+  .gesture-group .cam-slot svg:not(.hand-ico) { display: none !important; }
+  .gesture-group .cam-slot, .gesture-group .cam-slot.pinch-slot { width: clamp(32px, 6vh, 46px); flex: 0 0 auto; padding: 0; display: flex; justify-content: center; align-items: center; }
+  .gesture-group .cam-slot > *, .gesture-group .cam-slot:has(+ .pinch-slot) > * { width: 100%; padding: 0; justify-content: center; gap: 0; }
+  .gesture-group .cam-slot.pinch-slot > svg { width: clamp(20px, 3.4vh, 28px); padding: 0; }
+  .gesture-group .cam-slot .hand-ico, .gesture-group .cam-slot.pinch-slot > svg { width: clamp(20px, 3.4vh, 28px) !important; height: clamp(20px, 3.4vh, 28px) !important; transform: none !important; }
+  .gesture-group .cam-slot, .gesture-group .cam-slot.pinch-slot { height: clamp(28px, 5vh, 40px); border-radius: 8px; background: none !important; animation: none !important; }
+  .gesture-group .cam-slot > * { background: none !important; animation: none !important; box-shadow: none !important; }
+  .gesture-group .cam-slot.lit, .gesture-group .cam-slot.pinch-slot.lit { background: rgba(var(--accent-rgb), 0.45) !important; animation: blink 0.6s ease-in-out infinite !important; }
+  .cam-head .gesture-group .cam-slot { flex: 0 0 clamp(32px, 6vh, 46px) !important; width: clamp(32px, 6vh, 46px) !important; margin: 0 !important; padding: 0 !important; }
+  .cam-head .gesture-group .cam-slot > * { padding: 0 !important; justify-content: center !important; }
+  .gesture-legend { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; width: 92%; margin-top: 5%; color: #f2f4f7; text-align: center; }
+  .gesture-legend > div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .gesture-legend .hand-ico { width: clamp(22px, 3.8vh, 32px); height: clamp(22px, 3.8vh, 32px); color: var(--accent); }
+  .gesture-legend b { font-size: clamp(9px, 1.5vh, 12px); font-weight: 600; line-height: 1.2; }
+  .gesture-legend p { grid-column: 1 / -1; margin: 2px 0 0; font-size: clamp(8px, 1.35vh, 11px); color: #a3acb9; }
+  .gesture-legend .lg-b, body.blocks .gesture-legend .lg-c { display: none; }
+  body.blocks .gesture-legend .lg-b { display: block; }
+  #boardOverlay[data-mode="idle"] .gesture-legend { display: grid; }
+  #boardOverlay[data-mode="idle"] .ad-slot { margin-top: 5%; }
+  #startCamBtn { padding: 6px 8px; min-height: 0; width: 82%; margin: 0 auto; border-radius: 9px; }
+  #startCamBtn span { font-size: 12px; }
+  #startCamBtn .btn-sub { font-size: 9px; }
+  #startCamBtn svg { width: 13px; height: 13px; }
 </style>
 </head>
 <body>
@@ -997,7 +1046,7 @@
             <div><span data-en="Level">Level</span><strong id="finalLevel">1</strong></div>
             <div><span data-en="Time">Time</span><strong id="finalTime">00:00</strong></div>
           </div>
-          <div class="start-icons"><svg class="hand-ico " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z"/></svg><svg class="hand-ico " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,80H184V64a32,32,0,0,0-56-21.13A32,32,0,0,0,72.21,60.42,32,32,0,0,0,24,88v40a104,104,0,0,0,208,0V112A32,32,0,0,0,200,80ZM152,48a16,16,0,0,1,16,16V80H136V64A16,16,0,0,1,152,48ZM88,64a16,16,0,0,1,32,0v40a16,16,0,0,1-32,0ZM40,88a16,16,0,0,1,32,0v16a16,16,0,0,1-32,0Zm176,40a88,88,0,0,1-175.92,3.75A31.93,31.93,0,0,0,80,125.13a31.93,31.93,0,0,0,44.58,3.35,32.21,32.21,0,0,0,11.8,11.44A47.88,47.88,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,0-16H152a16,16,0,0,1-16-16V96h64a16,16,0,0,1,16,16Z"/></svg><svg class="hand-ico " viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.5516 1.1889C18.6515 0.711078 20.1645 2.20024 20.5298 3.4448L20.5334 3.45694L20.6638 3.92313C21.2415 3.33178 22.0332 2.99991 22.9843 2.99991C24.7965 2.99991 26.2643 4.46762 26.2643 6.27991C26.2643 8.37259 26.2528 10.5098 26.2414 12.6439L26.2414 12.6452C26.23 14.7807 26.2186 16.913 26.2186 18.9999C26.2186 25.8479 21.1989 30.81 15.5996 30.8436L15.5961 30.8437C11.1367 30.8546 7.23349 28.2576 5.8641 24.1607C5.85985 24.1479 5.85585 24.1351 5.85211 24.1222C5.47888 22.8355 5.88574 21.5043 6.75625 20.6437C6.62349 20.506 6.50249 20.3595 6.39452 20.2073C5.80064 19.3697 5.50207 18.2171 5.89248 17.1059C6.70147 14.8034 8.58381 12.8499 11.0813 11.7091L7.96898 6.61332C7.48691 5.80414 7.40806 4.83855 7.60609 3.99649C7.80391 3.15535 8.30757 2.31851 9.14022 1.83725C10.7724 0.893887 12.9683 1.30543 13.9193 2.92928L14.2164 3.40653C14.5458 2.36109 15.3908 1.50455 16.5103 1.19922C16.524 1.19549 16.5378 1.19205 16.5516 1.1889ZM9.14199 19.7048C9.69248 19.7041 10.0019 19.4848 10.3673 19.0314C10.5074 18.8575 10.6257 18.688 10.764 18.4898C10.8378 18.3841 10.9172 18.2703 11.0087 18.1433C11.247 17.8124 11.5416 17.4324 11.9239 17.103C12.8066 16.3363 14.0125 15.9004 15.2491 15.9379L15.2548 15.9381C16.7467 15.9919 17.918 16.6229 18.6984 17.5765C19.4624 18.51 19.8121 19.7012 19.7981 20.851C19.784 22.0006 19.4054 23.1809 18.6186 24.0896C17.8143 25.0187 16.6279 25.6093 15.1407 25.6093C14.1615 25.6093 13.1667 25.2578 12.3497 24.7237C11.5346 24.1907 10.8039 23.4147 10.4473 22.4705C10.3096 22.106 9.76698 21.7322 9.10864 21.7046C9.08406 21.7044 9.05956 21.7039 9.03515 21.703L9.03118 21.703C8.22792 21.703 7.49824 22.577 7.76792 23.5474C8.84467 26.7382 11.9173 28.8518 15.589 28.8437C19.9692 28.8165 24.2186 24.8701 24.2186 18.9999C24.2186 16.9072 24.2301 14.7698 24.2415 12.6357L24.2415 12.6346C24.2529 10.4991 24.2643 8.36678 24.2643 6.27991C24.2643 5.57219 23.692 4.99991 22.9843 4.99991C22.4414 4.99991 22.1447 5.20159 21.9452 5.50907C21.9335 5.52709 21.922 5.54572 21.9107 5.56496C21.8017 5.90995 21.762 6.30122 21.7659 6.58709L21.766 6.60083L21.6458 9.48689C21.6101 10.3444 20.3953 10.4793 20.1722 9.65059L19.6538 7.72458C19.6453 7.70094 19.6375 7.67682 19.6306 7.65224L18.6094 4.00333C18.4729 3.54913 17.8558 2.95555 17.0164 3.13441C16.6775 3.23257 16.4075 3.45635 16.2433 3.73892C16.2364 3.77965 16.2303 3.82249 16.2253 3.86752C16.1784 4.28812 16.2403 4.75562 16.3137 5.05147L16.3161 5.06119L17.3153 9.46509C17.5039 10.2962 16.3806 10.7479 15.9412 10.0177L14.922 8.32366L12.2136 3.97379C12.2078 3.9645 12.2022 3.95511 12.1967 3.94564C11.8827 3.4024 10.9653 3.09242 10.141 3.56883C9.88369 3.71758 9.65297 4.02918 9.55298 4.45436C9.45365 4.87671 9.51251 5.29351 9.68488 5.58571L13.0226 11.0506C13.1483 11.1625 13.2876 11.2623 13.4392 11.3522C13.6501 11.4773 13.7507 11.6772 13.7952 11.8348C13.8406 11.9959 13.8438 12.1638 13.8217 12.3129C13.7997 12.4611 13.7478 12.6245 13.651 12.7678C13.5541 12.9112 13.3827 13.073 13.1252 13.1091C13.0431 13.1206 12.9622 13.1334 12.8823 13.1479C12.8783 13.1493 12.8742 13.1506 12.8701 13.152C10.2991 14.0066 8.47493 15.7893 7.7794 17.7689C7.64725 18.145 7.72512 18.6261 8.026 19.0504C8.31485 19.4578 8.71807 19.6846 9.08932 19.7035C9.10682 19.7038 9.12438 19.7042 9.14199 19.7048ZM11.5799 20.6749C11.8955 20.9682 12.1544 21.3301 12.3182 21.7637C12.4889 22.2156 12.8873 22.6856 13.4442 23.0497C13.9994 23.4127 14.6198 23.6093 15.1407 23.6093C16.0584 23.6093 16.6892 23.2627 17.1065 22.7806C17.5415 22.2782 17.7891 21.5732 17.7982 20.8266C17.8074 20.0803 17.5772 19.3644 17.1506 18.8431C16.7409 18.3424 16.1118 17.971 15.1857 17.9369C14.4442 17.9151 13.7309 18.1821 13.2343 18.6139L13.2304 18.6173C13.0298 18.7899 12.8449 19.016 12.6315 19.3122C12.5773 19.3875 12.5171 19.4736 12.4529 19.5655C12.2932 19.7938 12.108 20.0587 11.9246 20.2863C11.8186 20.4178 11.7044 20.5487 11.5799 20.6749Z"/></svg></div>
+          
           <div class="btn-stack">
             <button id="startCamBtn" class="game-btn primary" type="button">
               <span class="btn-row">
@@ -1010,6 +1059,11 @@
               <span class="btn-sub" data-en="(allow camera)">(allow camera)</span>
             </button>
             <button id="restartBtn" class="game-btn secondary" type="button" style="display:none;">Restart</button>
+          </div>
+          <div class="gesture-legend">
+            <div><span class="lg-icon"></span><b class="lg-c" data-en="Rotate">Rotate</b><b class="lg-b" data-en="Grab">Grab</b></div>
+            <div><span class="lg-icon"></span><b class="lg-c" data-en="Rotate">Rotate</b><b class="lg-b" data-en="Grab">Grab</b></div>
+            <div><span class="lg-icon"></span><b class="lg-c" data-en="Move">Move</b><b class="lg-b" data-en="Drop">Drop</b></div>
           </div>
           <div class="ad-slot">Advertising</div>
           <p id="overlayHint" class="overlay-hint">
@@ -1168,6 +1222,10 @@
   'use strict';
 
   const RU = {
+ "Move": "Ход",
+ "Rotate": "Поворот",
+ "Grab": "Взять",
+ "Drop": "Отпустить",
  "ROTATE": "ПОВОРОТ",
  "SEARCHING HAND": "ПОИСК РУКИ",
  "LEFT": "ВЛЕВО",
@@ -1689,7 +1747,7 @@
     cameraMode = useCamera;
     resetGameState();
     initBlocks();
-    lastShape = null;
+    lastShape = 'open_palm';
     gameState = 'playing';
     pauseReason = null;
     setText(pauseBtn, 'Pause');
@@ -2385,7 +2443,7 @@
       currentGesture = pendingGesture;
 
       if (isHandShape()) {
-        if (((lastShape === 'fist' && currentGesture === 'open_palm') ||
+        if (((lastShape === 'open_palm' && currentGesture === 'fist') ||
             (lastShape !== 'pinch' && currentGesture === 'pinch')) && gameState === 'playing' && mode === 'classic') {
           rotateCurrent();
           rotateFlashUntil = now + 280;
@@ -2442,7 +2500,10 @@
   }
 
   function updateGestureCards(now = performance.now()) {
-    document.body.classList.toggle('pinching', currentGesture === 'pinch');
+    ['fist', 'pinch', 'open_palm'].forEach((g, i) => {
+      const cell = document.querySelectorAll('.gesture-group .cam-slot')[i];
+      if (cell) cell.classList.toggle('lit', currentGesture === g);
+    });
     const isMove = isHandShape();
     const isRot = now < rotateFlashUntil;
 
@@ -3290,14 +3351,14 @@
   swatches.className = 'swatches';
   head.append(slots[0], pill, slots[1]);
   document.querySelector('.bezel-status').append(swatches);
-  const THEMES = [['#49e6dd', '73, 230, 221'], ['#e6b84a', '230, 184, 74'], ['#8b5cf6', '139, 92, 246'], ['#c9d1dc', '201, 209, 220']];
+  const THEMES = [['#c9d1dc', '201, 209, 220'], ['#49e6dd', '73, 230, 221'], ['#e6b84a', '230, 184, 74'], ['#8b5cf6', '139, 92, 246'], ['#ff6fae', '255, 111, 174']];
   function setTheme(i) {
     [ACC, RGB] = THEMES[i];
     document.documentElement.style.setProperty('--accent', ACC);
     document.documentElement.style.setProperty('--accent-rgb', RGB);
     swatches.querySelectorAll('button').forEach((b, n) => b.classList.toggle('on', n === i));
     drawNext();
-    try { localStorage.setItem('webcamblocks-color', i); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem('webcamblocks-color2', i); } catch (e) { /* storage blocked */ }
   }
   THEMES.forEach(([color], i) => {
     const b = document.createElement('button');
@@ -3308,7 +3369,7 @@
     swatches.append(b);
   });
   let theme = 0;
-  try { theme = Number(localStorage.getItem('webcamblocks-color')) || 0; } catch (e) { /* storage blocked */ }
+  try { theme = Number(localStorage.getItem('webcamblocks-color2')) || 0; } catch (e) { /* storage blocked */ }
   setTheme(THEMES[theme] ? theme : 0);
   const cards = document.querySelectorAll('.gesture-card');
   const drags = document.querySelectorAll('.drag-strip span');
@@ -3322,8 +3383,31 @@
   cards[0].innerHTML = FIST + arrows('M3 9h18M7 5 3 9l4 4M17 5l4 4-4 4M12 9v12M8 17l4 4 4-4');
   cards[1].innerHTML = PALM + arrows('M20 12a8 8 0 1 1-2.6-5.9M18 2v5h-5');
   document.querySelector('.drag-strip').remove();
-  cards[1].insertAdjacentHTML('afterbegin', '<svg class="hand-ico pinch-ico" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.5516 1.1889C18.6515 0.711078 20.1645 2.20024 20.5298 3.4448L20.5334 3.45694L20.6638 3.92313C21.2415 3.33178 22.0332 2.99991 22.9843 2.99991C24.7965 2.99991 26.2643 4.46762 26.2643 6.27991C26.2643 8.37259 26.2528 10.5098 26.2414 12.6439L26.2414 12.6452C26.23 14.7807 26.2186 16.913 26.2186 18.9999C26.2186 25.8479 21.1989 30.81 15.5996 30.8436L15.5961 30.8437C11.1367 30.8546 7.23349 28.2576 5.8641 24.1607C5.85985 24.1479 5.85585 24.1351 5.85211 24.1222C5.47888 22.8355 5.88574 21.5043 6.75625 20.6437C6.62349 20.506 6.50249 20.3595 6.39452 20.2073C5.80064 19.3697 5.50207 18.2171 5.89248 17.1059C6.70147 14.8034 8.58381 12.8499 11.0813 11.7091L7.96898 6.61332C7.48691 5.80414 7.40806 4.83855 7.60609 3.99649C7.80391 3.15535 8.30757 2.31851 9.14022 1.83725C10.7724 0.893887 12.9683 1.30543 13.9193 2.92928L14.2164 3.40653C14.5458 2.36109 15.3908 1.50455 16.5103 1.19922C16.524 1.19549 16.5378 1.19205 16.5516 1.1889ZM9.14199 19.7048C9.69248 19.7041 10.0019 19.4848 10.3673 19.0314C10.5074 18.8575 10.6257 18.688 10.764 18.4898C10.8378 18.3841 10.9172 18.2703 11.0087 18.1433C11.247 17.8124 11.5416 17.4324 11.9239 17.103C12.8066 16.3363 14.0125 15.9004 15.2491 15.9379L15.2548 15.9381C16.7467 15.9919 17.918 16.6229 18.6984 17.5765C19.4624 18.51 19.8121 19.7012 19.7981 20.851C19.784 22.0006 19.4054 23.1809 18.6186 24.0896C17.8143 25.0187 16.6279 25.6093 15.1407 25.6093C14.1615 25.6093 13.1667 25.2578 12.3497 24.7237C11.5346 24.1907 10.8039 23.4147 10.4473 22.4705C10.3096 22.106 9.76698 21.7322 9.10864 21.7046C9.08406 21.7044 9.05956 21.7039 9.03515 21.703L9.03118 21.703C8.22792 21.703 7.49824 22.577 7.76792 23.5474C8.84467 26.7382 11.9173 28.8518 15.589 28.8437C19.9692 28.8165 24.2186 24.8701 24.2186 18.9999C24.2186 16.9072 24.2301 14.7698 24.2415 12.6357L24.2415 12.6346C24.2529 10.4991 24.2643 8.36678 24.2643 6.27991C24.2643 5.57219 23.692 4.99991 22.9843 4.99991C22.4414 4.99991 22.1447 5.20159 21.9452 5.50907C21.9335 5.52709 21.922 5.54572 21.9107 5.56496C21.8017 5.90995 21.762 6.30122 21.7659 6.58709L21.766 6.60083L21.6458 9.48689C21.6101 10.3444 20.3953 10.4793 20.1722 9.65059L19.6538 7.72458C19.6453 7.70094 19.6375 7.67682 19.6306 7.65224L18.6094 4.00333C18.4729 3.54913 17.8558 2.95555 17.0164 3.13441C16.6775 3.23257 16.4075 3.45635 16.2433 3.73892C16.2364 3.77965 16.2303 3.82249 16.2253 3.86752C16.1784 4.28812 16.2403 4.75562 16.3137 5.05147L16.3161 5.06119L17.3153 9.46509C17.5039 10.2962 16.3806 10.7479 15.9412 10.0177L14.922 8.32366L12.2136 3.97379C12.2078 3.9645 12.2022 3.95511 12.1967 3.94564C11.8827 3.4024 10.9653 3.09242 10.141 3.56883C9.88369 3.71758 9.65297 4.02918 9.55298 4.45436C9.45365 4.87671 9.51251 5.29351 9.68488 5.58571L13.0226 11.0506C13.1483 11.1625 13.2876 11.2623 13.4392 11.3522C13.6501 11.4773 13.7507 11.6772 13.7952 11.8348C13.8406 11.9959 13.8438 12.1638 13.8217 12.3129C13.7997 12.4611 13.7478 12.6245 13.651 12.7678C13.5541 12.9112 13.3827 13.073 13.1252 13.1091C13.0431 13.1206 12.9622 13.1334 12.8823 13.1479C12.8783 13.1493 12.8742 13.1506 12.8701 13.152C10.2991 14.0066 8.47493 15.7893 7.7794 17.7689C7.64725 18.145 7.72512 18.6261 8.026 19.0504C8.31485 19.4578 8.71807 19.6846 9.08932 19.7035C9.10682 19.7038 9.12438 19.7042 9.14199 19.7048ZM11.5799 20.6749C11.8955 20.9682 12.1544 21.3301 12.3182 21.7637C12.4889 22.2156 12.8873 22.6856 13.4442 23.0497C13.9994 23.4127 14.6198 23.6093 15.1407 23.6093C16.0584 23.6093 16.6892 23.2627 17.1065 22.7806C17.5415 22.2782 17.7891 21.5732 17.7982 20.8266C17.8074 20.0803 17.5772 19.3644 17.1506 18.8431C16.7409 18.3424 16.1118 17.971 15.1857 17.9369C14.4442 17.9151 13.7309 18.1821 13.2343 18.6139L13.2304 18.6173C13.0298 18.7899 12.8449 19.016 12.6315 19.3122C12.5773 19.3875 12.5171 19.4736 12.4529 19.5655C12.2932 19.7938 12.108 20.0587 11.9246 20.2863C11.8186 20.4178 11.7044 20.5487 11.5799 20.6749Z"/></svg>');
-  drags[0].insertAdjacentHTML('afterbegin', '<svg class="hand-ico pinch-ico" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.5516 1.1889C18.6515 0.711078 20.1645 2.20024 20.5298 3.4448L20.5334 3.45694L20.6638 3.92313C21.2415 3.33178 22.0332 2.99991 22.9843 2.99991C24.7965 2.99991 26.2643 4.46762 26.2643 6.27991C26.2643 8.37259 26.2528 10.5098 26.2414 12.6439L26.2414 12.6452C26.23 14.7807 26.2186 16.913 26.2186 18.9999C26.2186 25.8479 21.1989 30.81 15.5996 30.8436L15.5961 30.8437C11.1367 30.8546 7.23349 28.2576 5.8641 24.1607C5.85985 24.1479 5.85585 24.1351 5.85211 24.1222C5.47888 22.8355 5.88574 21.5043 6.75625 20.6437C6.62349 20.506 6.50249 20.3595 6.39452 20.2073C5.80064 19.3697 5.50207 18.2171 5.89248 17.1059C6.70147 14.8034 8.58381 12.8499 11.0813 11.7091L7.96898 6.61332C7.48691 5.80414 7.40806 4.83855 7.60609 3.99649C7.80391 3.15535 8.30757 2.31851 9.14022 1.83725C10.7724 0.893887 12.9683 1.30543 13.9193 2.92928L14.2164 3.40653C14.5458 2.36109 15.3908 1.50455 16.5103 1.19922C16.524 1.19549 16.5378 1.19205 16.5516 1.1889ZM9.14199 19.7048C9.69248 19.7041 10.0019 19.4848 10.3673 19.0314C10.5074 18.8575 10.6257 18.688 10.764 18.4898C10.8378 18.3841 10.9172 18.2703 11.0087 18.1433C11.247 17.8124 11.5416 17.4324 11.9239 17.103C12.8066 16.3363 14.0125 15.9004 15.2491 15.9379L15.2548 15.9381C16.7467 15.9919 17.918 16.6229 18.6984 17.5765C19.4624 18.51 19.8121 19.7012 19.7981 20.851C19.784 22.0006 19.4054 23.1809 18.6186 24.0896C17.8143 25.0187 16.6279 25.6093 15.1407 25.6093C14.1615 25.6093 13.1667 25.2578 12.3497 24.7237C11.5346 24.1907 10.8039 23.4147 10.4473 22.4705C10.3096 22.106 9.76698 21.7322 9.10864 21.7046C9.08406 21.7044 9.05956 21.7039 9.03515 21.703L9.03118 21.703C8.22792 21.703 7.49824 22.577 7.76792 23.5474C8.84467 26.7382 11.9173 28.8518 15.589 28.8437C19.9692 28.8165 24.2186 24.8701 24.2186 18.9999C24.2186 16.9072 24.2301 14.7698 24.2415 12.6357L24.2415 12.6346C24.2529 10.4991 24.2643 8.36678 24.2643 6.27991C24.2643 5.57219 23.692 4.99991 22.9843 4.99991C22.4414 4.99991 22.1447 5.20159 21.9452 5.50907C21.9335 5.52709 21.922 5.54572 21.9107 5.56496C21.8017 5.90995 21.762 6.30122 21.7659 6.58709L21.766 6.60083L21.6458 9.48689C21.6101 10.3444 20.3953 10.4793 20.1722 9.65059L19.6538 7.72458C19.6453 7.70094 19.6375 7.67682 19.6306 7.65224L18.6094 4.00333C18.4729 3.54913 17.8558 2.95555 17.0164 3.13441C16.6775 3.23257 16.4075 3.45635 16.2433 3.73892C16.2364 3.77965 16.2303 3.82249 16.2253 3.86752C16.1784 4.28812 16.2403 4.75562 16.3137 5.05147L16.3161 5.06119L17.3153 9.46509C17.5039 10.2962 16.3806 10.7479 15.9412 10.0177L14.922 8.32366L12.2136 3.97379C12.2078 3.9645 12.2022 3.95511 12.1967 3.94564C11.8827 3.4024 10.9653 3.09242 10.141 3.56883C9.88369 3.71758 9.65297 4.02918 9.55298 4.45436C9.45365 4.87671 9.51251 5.29351 9.68488 5.58571L13.0226 11.0506C13.1483 11.1625 13.2876 11.2623 13.4392 11.3522C13.6501 11.4773 13.7507 11.6772 13.7952 11.8348C13.8406 11.9959 13.8438 12.1638 13.8217 12.3129C13.7997 12.4611 13.7478 12.6245 13.651 12.7678C13.5541 12.9112 13.3827 13.073 13.1252 13.1091C13.0431 13.1206 12.9622 13.1334 12.8823 13.1479C12.8783 13.1493 12.8742 13.1506 12.8701 13.152C10.2991 14.0066 8.47493 15.7893 7.7794 17.7689C7.64725 18.145 7.72512 18.6261 8.026 19.0504C8.31485 19.4578 8.71807 19.6846 9.08932 19.7035C9.10682 19.7038 9.12438 19.7042 9.14199 19.7048ZM11.5799 20.6749C11.8955 20.9682 12.1544 21.3301 12.3182 21.7637C12.4889 22.2156 12.8873 22.6856 13.4442 23.0497C13.9994 23.4127 14.6198 23.6093 15.1407 23.6093C16.0584 23.6093 16.6892 23.2627 17.1065 22.7806C17.5415 22.2782 17.7891 21.5732 17.7982 20.8266C17.8074 20.0803 17.5772 19.3644 17.1506 18.8431C16.7409 18.3424 16.1118 17.971 15.1857 17.9369C14.4442 17.9151 13.7309 18.1821 13.2343 18.6139L13.2304 18.6173C13.0298 18.7899 12.8449 19.016 12.6315 19.3122C12.5773 19.3875 12.5171 19.4736 12.4529 19.5655C12.2932 19.7938 12.108 20.0587 11.9246 20.2863C11.8186 20.4178 11.7044 20.5487 11.5799 20.6749Z"/></svg>');
+  const pinchSlot = document.createElement('div');
+  pinchSlot.className = 'cam-slot pinch-slot';
+  pinchSlot.innerHTML = '<svg class="hand-ico " viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.5516 1.1889C18.6515 0.711078 20.1645 2.20024 20.5298 3.4448L20.5334 3.45694L20.6638 3.92313C21.2415 3.33178 22.0332 2.99991 22.9843 2.99991C24.7965 2.99991 26.2643 4.46762 26.2643 6.27991C26.2643 8.37259 26.2528 10.5098 26.2414 12.6439L26.2414 12.6452C26.23 14.7807 26.2186 16.913 26.2186 18.9999C26.2186 25.8479 21.1989 30.81 15.5996 30.8436L15.5961 30.8437C11.1367 30.8546 7.23349 28.2576 5.8641 24.1607C5.85985 24.1479 5.85585 24.1351 5.85211 24.1222C5.47888 22.8355 5.88574 21.5043 6.75625 20.6437C6.62349 20.506 6.50249 20.3595 6.39452 20.2073C5.80064 19.3697 5.50207 18.2171 5.89248 17.1059C6.70147 14.8034 8.58381 12.8499 11.0813 11.7091L7.96898 6.61332C7.48691 5.80414 7.40806 4.83855 7.60609 3.99649C7.80391 3.15535 8.30757 2.31851 9.14022 1.83725C10.7724 0.893887 12.9683 1.30543 13.9193 2.92928L14.2164 3.40653C14.5458 2.36109 15.3908 1.50455 16.5103 1.19922C16.524 1.19549 16.5378 1.19205 16.5516 1.1889ZM9.14199 19.7048C9.69248 19.7041 10.0019 19.4848 10.3673 19.0314C10.5074 18.8575 10.6257 18.688 10.764 18.4898C10.8378 18.3841 10.9172 18.2703 11.0087 18.1433C11.247 17.8124 11.5416 17.4324 11.9239 17.103C12.8066 16.3363 14.0125 15.9004 15.2491 15.9379L15.2548 15.9381C16.7467 15.9919 17.918 16.6229 18.6984 17.5765C19.4624 18.51 19.8121 19.7012 19.7981 20.851C19.784 22.0006 19.4054 23.1809 18.6186 24.0896C17.8143 25.0187 16.6279 25.6093 15.1407 25.6093C14.1615 25.6093 13.1667 25.2578 12.3497 24.7237C11.5346 24.1907 10.8039 23.4147 10.4473 22.4705C10.3096 22.106 9.76698 21.7322 9.10864 21.7046C9.08406 21.7044 9.05956 21.7039 9.03515 21.703L9.03118 21.703C8.22792 21.703 7.49824 22.577 7.76792 23.5474C8.84467 26.7382 11.9173 28.8518 15.589 28.8437C19.9692 28.8165 24.2186 24.8701 24.2186 18.9999C24.2186 16.9072 24.2301 14.7698 24.2415 12.6357L24.2415 12.6346C24.2529 10.4991 24.2643 8.36678 24.2643 6.27991C24.2643 5.57219 23.692 4.99991 22.9843 4.99991C22.4414 4.99991 22.1447 5.20159 21.9452 5.50907C21.9335 5.52709 21.922 5.54572 21.9107 5.56496C21.8017 5.90995 21.762 6.30122 21.7659 6.58709L21.766 6.60083L21.6458 9.48689C21.6101 10.3444 20.3953 10.4793 20.1722 9.65059L19.6538 7.72458C19.6453 7.70094 19.6375 7.67682 19.6306 7.65224L18.6094 4.00333C18.4729 3.54913 17.8558 2.95555 17.0164 3.13441C16.6775 3.23257 16.4075 3.45635 16.2433 3.73892C16.2364 3.77965 16.2303 3.82249 16.2253 3.86752C16.1784 4.28812 16.2403 4.75562 16.3137 5.05147L16.3161 5.06119L17.3153 9.46509C17.5039 10.2962 16.3806 10.7479 15.9412 10.0177L14.922 8.32366L12.2136 3.97379C12.2078 3.9645 12.2022 3.95511 12.1967 3.94564C11.8827 3.4024 10.9653 3.09242 10.141 3.56883C9.88369 3.71758 9.65297 4.02918 9.55298 4.45436C9.45365 4.87671 9.51251 5.29351 9.68488 5.58571L13.0226 11.0506C13.1483 11.1625 13.2876 11.2623 13.4392 11.3522C13.6501 11.4773 13.7507 11.6772 13.7952 11.8348C13.8406 11.9959 13.8438 12.1638 13.8217 12.3129C13.7997 12.4611 13.7478 12.6245 13.651 12.7678C13.5541 12.9112 13.3827 13.073 13.1252 13.1091C13.0431 13.1206 12.9622 13.1334 12.8823 13.1479C12.8783 13.1493 12.8742 13.1506 12.8701 13.152C10.2991 14.0066 8.47493 15.7893 7.7794 17.7689C7.64725 18.145 7.72512 18.6261 8.026 19.0504C8.31485 19.4578 8.71807 19.6846 9.08932 19.7035C9.10682 19.7038 9.12438 19.7042 9.14199 19.7048ZM11.5799 20.6749C11.8955 20.9682 12.1544 21.3301 12.3182 21.7637C12.4889 22.2156 12.8873 22.6856 13.4442 23.0497C13.9994 23.4127 14.6198 23.6093 15.1407 23.6093C16.0584 23.6093 16.6892 23.2627 17.1065 22.7806C17.5415 22.2782 17.7891 21.5732 17.7982 20.8266C17.8074 20.0803 17.5772 19.3644 17.1506 18.8431C16.7409 18.3424 16.1118 17.971 15.1857 17.9369C14.4442 17.9151 13.7309 18.1821 13.2343 18.6139L13.2304 18.6173C13.0298 18.7899 12.8449 19.016 12.6315 19.3122C12.5773 19.3875 12.5171 19.4736 12.4529 19.5655C12.2932 19.7938 12.108 20.0587 11.9246 20.2863C11.8186 20.4178 11.7044 20.5487 11.5799 20.6749Z"/></svg>';
+  const group = document.createElement('div');
+  group.className = 'gesture-group';
+  group.append(slots[0], pinchSlot, slots[1]);
+  head.append(pill, group);
+  // Order inside: fist, pinch, palm, arrow (rotate in classic, drop in 10×10)
+  cards[0].querySelector('svg:not(.hand-ico)').remove();
+  drags[0].querySelector('svg:not(.hand-ico)').remove();
+  document.querySelectorAll('.gesture-group .hand-ico').forEach(icon => {
+    const probe = icon.cloneNode(true); // hidden icons cannot be measured in place
+    probe.style.cssText = 'position:absolute;visibility:hidden;display:block;width:100px;height:100px';
+    document.body.append(probe);
+    const box = probe.getBBox();
+    probe.remove();
+    const stroke = Number(icon.getAttribute('stroke-width')) || 0;
+    const side = Math.max(box.width, box.height) + stroke;
+    if (side) icon.setAttribute('viewBox', `${box.x + box.width / 2 - side / 2} ${box.y + box.height / 2 - side / 2} ${side} ${side}`);
+  });
+  document.querySelectorAll('.gesture-group .cam-slot').forEach((cell, i) => {
+    const icon = cell.querySelector('.hand-ico').cloneNode(true);
+    icon.removeAttribute('style');
+    document.querySelectorAll('.lg-icon')[i].append(icon);
+  });
   applyLang();
   setMode(mode);
   requestAnimationFrame(loop);
