@@ -948,6 +948,12 @@
   #startCamBtn span { font-size: 12px; }
   #startCamBtn .btn-sub { font-size: 9px; }
   #startCamBtn svg { width: 13px; height: 13px; }
+  /* One word under the fist + pinch pair, joined by a bracket */
+  .gesture-legend { row-gap: 3px; column-gap: 3px; justify-items: center; }
+  .gesture-legend .lg-icon { display: flex; }
+  .gesture-legend > .lg-pair { grid-column: 1 / 3; justify-self: stretch; margin: 0 10%; padding-top: 4px; border: 2px solid rgba(var(--accent-rgb), 0.7); border-top: 0; border-radius: 0 0 8px 8px; padding-bottom: 2px; }
+  .gesture-legend > .lg-one { grid-column: 3; justify-self: stretch; margin: 0 8%; padding-top: 4px; border: 2px solid rgba(var(--accent-rgb), 0.7); border-top: 0; border-radius: 0 0 8px 8px; padding-bottom: 2px; }
+  .gesture-legend b { font-size: clamp(10px, 1.7vh, 13px); }
 </style>
 </head>
 <body>
@@ -1061,9 +1067,9 @@
             <button id="restartBtn" class="game-btn secondary" type="button" style="display:none;">Restart</button>
           </div>
           <div class="gesture-legend">
-            <div><span class="lg-icon"></span><b class="lg-c" data-en="Rotate">Rotate</b><b class="lg-b" data-en="Grab">Grab</b></div>
-            <div><span class="lg-icon"></span><b class="lg-c" data-en="Rotate">Rotate</b><b class="lg-b" data-en="Grab">Grab</b></div>
-            <div><span class="lg-icon"></span><b class="lg-c" data-en="Move">Move</b><b class="lg-b" data-en="Drop">Drop</b></div>
+            <span class="lg-icon"></span><span class="lg-icon"></span><span class="lg-icon"></span>
+            <div class="lg-pair"><b class="lg-c" data-en="Rotate">Rotate</b><b class="lg-b" data-en="Grab">Grab</b></div>
+            <div class="lg-one"><b class="lg-c" data-en="Move">Move</b><b class="lg-b" data-en="Drop">Drop</b></div>
           </div>
           <div class="ad-slot">Advertising</div>
           <p id="overlayHint" class="overlay-hint">
