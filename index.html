@@ -1113,8 +1113,8 @@
   <button class="mini-btn lang-btn setup-lang" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
   <h2 data-en="Set your control center">Set your control center</h2>
   <div class="setup-steps">
-    <span><b>1.</b> <i data-en="Fist: aim"></i></span>
-    <span><b>2.</b> <i data-en="Palm: fix"></i></span>
+    <span><b>1.</b> <i data-en="Fist: center"></i></span>
+    <span><b>2.</b> <i data-en="Palm: confirm"></i></span>
     <span><b>3.</b> <i data-en="Test"></i></span>
   </div>
   <div id="setupStep" class="setup-step"></div>
@@ -1123,7 +1123,7 @@
   <canvas id="setupCanvas"></canvas>
   <div class="setup-bar"><div id="setupFill"></div></div>
   <div class="setup-actions">
-    <button id="setupRedo" class="game-btn secondary" type="button" data-en="Redo">Redo</button>
+    <button id="setupRedo" class="game-btn secondary" type="button" data-en="Back">Back</button>
     <button id="setupOk" class="game-btn secondary" type="button"><svg class="hand-ico " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z"/></svg> OK</button>
   </div>
  </div>
@@ -1134,6 +1134,9 @@
   'use strict';
 
   const RU = {
+ "▲ UP": "▲ ВВЕРХ",
+ "UP": "ВВЕРХ",
+ "DOWN": "ВНИЗ",
  "Classic": "Классика",
  "Fist: drag · Palm: drop": "Кулак: тащить · Ладонь: отпустить",
  "READY": "ГОТОВО",
@@ -1197,27 +1200,27 @@
  "This address is not secure. Phones allow the camera only on https:// links.": "Адрес не защищён. Камера работает только по https://.",
  "Camera access was denied. Please allow camera permission in your browser settings and try again.": "Доступ к камере запрещён. Разрешите его в настройках браузера.",
  "Could not start the webcam or hand-tracking model.": "Не удалось запустить камеру или распознавание.",
- "Set your control center": "Отметьте центр управления",
+ "Set your control center": "Зафиксируйте центр управления",
  "Test": "Проверка",
- "fist here": "кулак сюда",
- "Redo": "Заново",
- "Test it: make a fist and move it around": "Проверка: сожмите кулак и подвигайте им",
- "left": "влево",
- "right": "вправо",
- "up": "вверх",
- "down": "вниз",
- "center": "центр",
+ "Find the center": "Найдите центр",
+ "Back": "Назад",
+ "Test: make a fist and move it around": "Проверка: сожмите кулак и подвигайте им",
+ "Left": "Влево",
+ "Right": "Вправо",
+ "Up": "Вверх",
+ "Down": "Вниз",
+ "Center": "Центр",
  ". All good? Show your palm to start": ". Всё верно? Покажите ладонь, и игра начнётся",
  "No hand in view. ": "Руки не видно. ",
  "Step": "Шаг",
  "of": "из",
  "keep your fist below this line": "кулак держите ниже этой линии",
- "Fist: aim": "Кулак: центр",
- "Palm: fix": "Ладонь: ОК",
- "open palm = fix": "ладонь = закрепить",
+ "Fist: center": "Кулак: центр",
+ "Palm: confirm": "Ладонь: ОК",
+ "Open palm = set center": "Ладонь = зафиксировать",
  "Show your fist where it is comfortable": "Покажите кулак там, где удобно",
  "Show your fist where it is comfortable": "Покажите кулак там, где удобно",
- "The lines follow your fist. Open your palm (side view works too) to fix the center": "Линии идут за кулаком. Раскройте ладонь (можно боком), чтобы закрепить центр"
+ "The lines follow your fist. Open your palm (sideways works too) to set the center": "Линии идут за кулаком. Раскройте ладонь (можно боком), чтобы зафиксировать центр"
 };
   let lang = 'ru';
   try { if (localStorage.getItem('handytris-lang') === 'en') lang = 'en'; } catch (e) { /* storage blocked */ }
@@ -2410,7 +2413,7 @@
     const rightLit = hasHand && isHandShape() && activeZone.x === 1;
 
     ctx.fillStyle = slowLit ? '#f2f4f7' : 'rgba(200, 225, 220, 0.42)';
-    ctx.fillText(tr('▲ SLOW'), cx, 10);
+    ctx.fillText(tr(mode === 'blocks' ? '▲ UP' : '▲ SLOW'), cx, 10);
 
     ctx.fillStyle = fastLit ? '#49e6dd' : 'rgba(200, 225, 220, 0.42)';
     ctx.fillText(tr('▼ DOWN'), cx, h - 9);
@@ -2832,18 +2835,18 @@
       : tr('Show your fist where it is comfortable');
     if (setup.step === 2) {
       icon = TO_PALM;
-      text = tr('The lines follow your fist. Open your palm (side view works too) to fix the center');
+      text = tr('The lines follow your fist. Open your palm (sideways works too) to set the center');
     } else if (setup.step === 3) {
       if (!setup.sawFist) {
-        text = tr('Test it: make a fist and move it around');
+        text = tr('Test: make a fist and move it around');
       } else {
         const dirs = [];
         if (currentGesture === 'fist') {
-          if (activeZone.x) dirs.push(activeZone.x < 0 ? tr('left') : tr('right'));
-          if (activeZone.y) dirs.push(activeZone.y < 0 ? tr('up') : tr('down'));
+          if (activeZone.x) dirs.push(activeZone.x < 0 ? tr('Left') : tr('Right'));
+          if (activeZone.y) dirs.push(activeZone.y < 0 ? tr('Up') : tr('Down'));
         }
         icon = PALM;
-        text = (dirs.join(', ') || tr('center')) + tr('. All good? Show your palm to start');
+        text = (dirs.join(', ') || tr('Center')) + tr('. All good? Show your palm to start');
       }
     }
     if (!screenHand) text = tr('No hand in view. ') + text;
@@ -2919,9 +2922,10 @@
       c.fillStyle = '#fff';
       c.font = '700 15px system-ui, sans-serif';
       c.textAlign = 'center';
-      let label = 'fist here';
-      if (follow) label = 'open palm = fix';
-      c.fillText(tr(label), sx, sy + 54);
+      let label = 'Find the center';
+      if (follow) label = 'Open palm = set center';
+      const half = c.measureText(tr(label)).width / 2 + 4;
+      c.fillText(tr(label), Math.max(x0 + half, Math.min(x0 + dw - half, sx)), Math.min(y0 + dh - 8, sy + 54));
     }
     c.restore();
 
@@ -2979,8 +2983,8 @@
         processHandLandmarks(result.landmarks[0], result.worldLandmarks && result.worldLandmarks[0], now);
         const label = !isHandShape() ? 'HAND OK'
           : performance.now() < rotateFlashUntil ? 'PALM · ROTATE'
-          : activeZone.y === -1 ? 'SLOW'
-          : activeZone.y === 1 ? 'FAST DOWN'
+          : activeZone.y === -1 ? (mode === 'blocks' ? 'UP' : 'SLOW')
+          : activeZone.y === 1 ? (mode === 'blocks' ? 'DOWN' : 'FAST DOWN')
           : activeZone.x === -1 ? 'MOVE LEFT'
           : activeZone.x === 1 ? 'MOVE RIGHT'
           : 'CENTER';
