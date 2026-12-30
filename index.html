@@ -812,6 +812,62 @@
   #bezelText { font-size: clamp(9px, 1.45vh, 12px); letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
   .bezel-actions { flex: 0 0 auto; gap: 4px; }
   .mini-btn { min-width: 40px; padding: 4px 8px; font-size: 12px; }
+  .brand { font-size: clamp(14px, 2.7vh, 23px); white-space: nowrap; }
+  .mode-switch { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: #0e1116; border: 1px solid #2a303a; }
+  .mode-btn { border: 0; border-radius: 999px; min-height: 32px; padding: 0 10px; background: none; color: #a3acb9; font: 700 12px system-ui, sans-serif; cursor: pointer; }
+  .mode-btn.on { background: #49e6dd; color: #0e1116; }
+  .stats-capsule .gesture-strip { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; width: 100%; height: auto; margin-top: auto; padding: 0; }
+  .stats-capsule .gesture-strip > :not(.gesture-card) { display: none; }
+  .stats-capsule .gesture-strip > .gesture-card { flex: 0 0 auto; width: 100%; height: clamp(24px, 4.4vh, 40px); padding: 0; border: 0; }
+  .stats-capsule .gesture-icon-svg { height: 100%; width: 100%; }
+  .stats-capsule .next-wrap canvas { min-height: 22px; }
+  .stats-capsule { gap: 0.2vh; padding: 0.5vh 3px; }
+  
+  body.blocks .playfield-row { display: flex; }
+  body.blocks .side-deco { display: none; }
+  body.blocks .board-frame { flex: 1; width: 100%; aspect-ratio: auto; }
+  .drag-strip { display: none; flex-direction: column; gap: 3px; width: 100%; margin-top: auto; }
+  .drag-strip span { display: flex; align-items: center; justify-content: center; gap: 6px; height: clamp(26px, 5vh, 44px); border-radius: 8px; background: #2a303a; color: #f2f4f7; }
+  .drag-strip span.on { background: rgba(73, 230, 221, 0.25); }
+  .drag-strip .hand-ico { width: clamp(20px, 3.6vh, 30px); height: clamp(20px, 3.6vh, 30px); color: #49e6dd; }
+  body.blocks .drag-strip { display: flex; }
+  body.blocks .stats-capsule .gesture-strip, body.blocks .stats-capsule .next-wrap { display: none; }
+  body.blocks .board-frame { flex: 0 1 auto; width: auto; height: 100%; max-width: 100%; aspect-ratio: 4 / 5; margin: auto; }
+  .cam-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 0 0 auto; width: 100%; }
+  .cam-head .cam-pill-status { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; }
+  .cam-slot { flex: 0 0 clamp(52px, 9vh, 78px); height: clamp(26px, 5vh, 40px); }
+  .cam-slot > * { width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border-radius: 8px; box-sizing: border-box; }
+  .cam-slot .gesture-card { display: flex; align-items: center; justify-content: center; }
+  .cam-slot .gesture-icon-svg { width: 100%; height: 100%; }
+  .cam-slot span[data-g] { display: none; align-items: center; justify-content: center; gap: 4px; background: #2a303a; color: #f2f4f7; }
+  .cam-slot .hand-ico { width: clamp(18px, 3.4vh, 28px); height: clamp(18px, 3.4vh, 28px); color: #49e6dd; }
+  body.blocks .cam-slot .gesture-card { display: none; }
+  body.blocks .cam-slot span[data-g] { display: flex; }
+  /* The active gesture blinks */
+  .cam-slot span[data-g].on, .cam-slot .gesture-card.active, .cam-slot .gesture-card.active-rotate { background: rgba(73, 230, 221, 0.3); animation: blink 0.7s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: 0.45; } }
+
+  /* Left panel: classic shows the next piece on top, 10×10 shows score above time */
+  .stats-capsule { justify-content: space-between; align-items: center; text-align: center; }
+  .stats-capsule .next-wrap { order: -1; }
+  .stats-capsule .stat-block:nth-of-type(1) { order: 1; }
+  .stats-capsule .next-wrap canvas { max-width: 100%; }
+  body.blocks .stats-capsule { justify-content: space-evenly; }
+  body.blocks .stats-capsule .stat-block:nth-of-type(2) { order: -1; }
+  body.blocks .stats-capsule .stat-label { font-size: clamp(13px, 2.4vh, 19px); }
+  body.blocks .stats-capsule .stat-value { font-size: min(clamp(18px, 3.6vh, 30px), 6.4vw); }
+  .cam-slot .gesture-card > svg:not(.hand-ico) { width: 16px; height: 16px; flex: 0 0 16px; }
+  .cam-slot .gesture-card { flex-direction: row; gap: 4px; background: #2a303a; color: #f2f4f7; border: 0; }
+  .cam-slot .gesture-card.active, .cam-slot .gesture-card.active-rotate { background: rgba(73, 230, 221, 0.3); }
+  /* 10×10 keeps the gray side pieces, like classic */
+  
+  body.blocks .playfield-row { display: grid; grid-template-columns: minmax(0, 11%) minmax(0, 1fr) minmax(0, 11%); gap: 1%; }
+  body.blocks .side-deco { display: flex; }
+  body.blocks .side-deco .deco-slot { justify-content: center; padding: 0; }
+  body.blocks .board-frame { width: 100%; height: auto; max-height: 100%; aspect-ratio: 4 / 5; align-self: center; margin: 0; }
+  /* Score and time: one size in both modes */
+  .stats-capsule .stat-block .stat-label, body.blocks .stats-capsule .stat-block .stat-label { font-size: clamp(11px, 2.1vh, 16px); }
+  .stats-capsule .stat-block .stat-value, body.blocks .stats-capsule .stat-block .stat-value { font-size: min(clamp(16px, 3.1vh, 26px), 5.8vw); }
 </style>
 </head>
 <body>
@@ -838,7 +894,11 @@
   <section class="upper-half">
     <header class="header-row">
       <div class="brand"><span class="handy">WEBCAM</span><span class="tris">BLOCKS</span></div>
-      <div id="levelDisplay" class="level-badge">Level 1</div>
+      <div class="mode-switch">
+        <button type="button" class="mode-btn" data-mode="classic" data-en="Classic">Classic</button>
+        <button type="button" class="mode-btn" data-mode="blocks">10×10</button>
+        <span id="levelDisplay" hidden></span>
+      </div>
     </header>
 
     <div class="playfield-row">
@@ -1074,6 +1134,8 @@
   'use strict';
 
   const RU = {
+ "Classic": "Классика",
+ "Fist: drag · Palm: drop": "Кулак: тащить · Ладонь: отпустить",
  "READY": "ГОТОВО",
  "CAM ACTIVE": "КАМЕРА",
  "KEY MODE": "КЛАВИШИ",
@@ -1580,6 +1642,7 @@
     sfx.unlock();
     cameraMode = useCamera;
     resetGameState();
+    initBlocks();
     lastShape = null;
     gameState = 'playing';
     pauseReason = null;
@@ -1707,6 +1770,173 @@
     roundRectPath(ctx, bx + bs * 0.08, by + bs * 0.72, bs * 0.84, bs * 0.2, r * 0.45);
     ctx.fill();
   }
+
+  /* ===== 10×10 mode: palm picks, fist drags, opening the hand drops ===== */
+  const N = 10;
+  const PIECES10 = ['1', '11', '1/1', '111', '1/1/1', '1111', '1/1/1/1', '11111', '11/11', '111/111/111',
+    '10/11', '01/11', '11/10', '11/01', '100/100/111', '001/001/111', '111/100/100', '111/001/001', '111/010', '110/011', '011/110'];
+  let mode = 'classic';
+  try { if (localStorage.getItem('webcamblocks-mode') === 'blocks') mode = 'blocks'; } catch (e) { /* storage blocked */ }
+  let board10 = [];
+  let tray = [];
+  let held = null;       // index of the dragged piece
+  let dropSpot = null;   // last spot seen while the fist was closed
+  let prevHand = null;
+  let anchor = null;     // hand position that maps to the middle
+  let sel = 1;
+  const cursor = { x: 0.5, y: 0.5 };
+
+  const randomPiece = () => PIECES10[Math.floor(Math.random() * PIECES10.length)].split('/').map(r => [...r].map(Number));
+  const cellsOf = m => m.flatMap((row, r) => row.flatMap((v, c) => v ? [[r, c]] : []));
+  const fits = (m, row, col) => cellsOf(m).every(([r, c]) =>
+    row + r >= 0 && row + r < N && col + c >= 0 && col + c < N && !board10[row + r][col + c]);
+  const fitsAnywhere = m => board10.some((row, r) => row.some((v, c) => fits(m, r, c)));
+
+  function initBlocks() {
+    board10 = Array.from({ length: N }, () => Array(N).fill(0));
+    tray = [randomPiece(), randomPiece(), randomPiece()];
+    held = null;
+    dropSpot = null;
+    prevHand = null;
+    anchor = null;
+    sel = 1;
+    cursor.x = 0.5;
+  }
+
+  function placePiece(i, row, col) {
+    const cells = cellsOf(tray[i]);
+    cells.forEach(([r, c]) => { board10[row + r][col + c] = 1; });
+    const rows = [...Array(N).keys()].filter(r => board10[r].every(Boolean));
+    const cols = [...Array(N).keys()].filter(c => board10.every(r => r[c]));
+    rows.forEach(r => board10[r].fill(0));
+    cols.forEach(c => board10.forEach(r => { r[c] = 0; }));
+    score += cells.length + (rows.length + cols.length) * 10;
+    tray[i] = null;
+    if (tray.every(p => !p)) tray = [randomPiece(), randomPiece(), randomPiece()];
+    sfx.rotate();
+    updateHUD();
+    if (!tray.some(p => p && fitsAnywhere(p))) {
+      gameState = 'gameover';
+      setOverlay('gameover');
+      updateBezel('GAME OVER', 'warn');
+    }
+  }
+
+  function drawBlocks() {
+    const w = boardCanvas.clientWidth;
+    const h = boardCanvas.clientHeight;
+    if (!w || !h) return;
+    if (!board10.length) initBlocks();
+    const ctx = boardCtx;
+    const size = Math.min(w, (h - 8) / 1.25);
+    const cell = size / N;
+    const offX = (w - size) / 2;
+    const offY = (h - size * 1.25 - 8) / 2;
+    const trayY = offY + size + 8;
+    const trayH = size * 0.25;
+    const slotW = size / 3;
+    const midX = offX + size / 2;
+
+    // Relative control: the cursor starts in the middle of the tray while
+    // choosing, and in the middle of the board right after grabbing
+    const hand = isHandShape() && smoothCenter ? currentGesture : null;
+    if (hand && !anchor && hand === 'open_palm') anchor = { ...smoothCenter };
+    if (hand && anchor && gameState === 'playing') {
+      if (hand === 'fist' && prevHand === 'open_palm' && held === null && tray[sel]) {
+        held = sel;
+        dropSpot = null;
+        anchor = { ...smoothCenter };
+        cursor.x = 0.5;
+        cursor.y = 0.5;
+        sfx.rotate();
+      }
+      const clamp = v => Math.max(0, Math.min(1, v));
+      const tx = clamp(0.5 + (smoothCenter.x - anchor.x) / (held === null ? 0.3 : 0.34));
+      const ty = clamp(0.5 + (smoothCenter.y - anchor.y) / 0.28);
+      cursor.x += (tx - cursor.x) * 0.35;
+      cursor.y += (ty - cursor.y) * 0.35;
+    }
+    const px = offX + cursor.x * size;
+    const py = held === null ? trayY + trayH / 2 : offY + cursor.y * size;
+    if (held === null && hand === 'open_palm') sel = Math.max(0, Math.min(2, Math.floor(cursor.x * 3)));
+
+    if (gameState === 'playing') {
+      if (hand === 'fist' && held !== null && pendingGesture === 'fist') {
+        const m = tray[held];
+        const row = Math.round((py - offY) / cell - m.length / 2);
+        const col = Math.round((px - offX) / cell - m[0].length / 2);
+        dropSpot = fits(m, row, col) ? [row, col] : null;
+      }
+      if (hand === 'open_palm' && held !== null) {
+        const i = held;
+        held = null;
+        if (dropSpot) placePiece(i, ...dropSpot);
+        anchor = { ...smoothCenter };
+        sel = 1;
+        cursor.x = 0.5;
+      }
+      if (hand) prevHand = hand;
+    }
+    for (const el of document.querySelectorAll('.cam-slot span[data-g]')) {
+      el.classList.toggle('on', el.dataset.g === hand);
+    }
+
+    ctx.fillStyle = '#0e1116';
+    ctx.fillRect(0, 0, w, h);
+    const box = (x, y, bw, bh, fill, stroke) => {
+      roundRectPath(ctx, x, y, bw, bh, 6);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    };
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (board10[r][c]) drawBlock(ctx, offX + c * cell, offY + r * cell, cell, BLOCK_COLOR);
+        else box(offX + c * cell + 1, offY + r * cell + 1, cell - 2, cell - 2, '#171b22');
+      }
+    }
+    const draw = (m, x, y, k, alpha) => {
+      ctx.globalAlpha = alpha;
+      cellsOf(m).forEach(([r, c]) => drawBlock(ctx, x + c * k, y + r * k, k, BLOCK_COLOR));
+      ctx.globalAlpha = 1;
+    };
+    for (let i = 0; i < 3; i++) {
+      const hover = held === null && hand === 'open_palm' && sel === i;
+      box(offX + i * slotW + 2, trayY, slotW - 4, trayH, '#171b22', hover ? BLOCK_COLOR : '#2a303a');
+      const m = tray[i];
+      if (!m || held === i) continue;
+      const k = Math.min((slotW - 12) / Math.max(3, m[0].length), (trayH - 8) / Math.max(3, m.length));
+      draw(m, offX + i * slotW + (slotW - m[0].length * k) / 2, trayY + (trayH - m.length * k) / 2, k, fitsAnywhere(m) ? 1 : 0.3);
+    }
+    if (held !== null) {
+      const m = tray[held];
+      if (dropSpot) draw(m, offX + dropSpot[1] * cell, offY + dropSpot[0] * cell, cell, 0.4);
+      draw(m, px - m[0].length * cell / 2, py - m.length * cell / 2, cell, 0.95);
+    }
+    if (hand && gameState === 'playing') {
+      ctx.beginPath();
+      ctx.arc(px, py, hand === 'fist' ? 7 : 11, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    try { localStorage.setItem('webcamblocks-mode', mode); } catch (e) { /* storage blocked */ }
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    document.body.classList.toggle('blocks', mode === 'blocks');
+    resizeCanvases();
+    document.querySelector('.next-wrap').style.visibility = mode === 'blocks' ? 'hidden' : 'visible';
+  }
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.mode === mode) return;
+    setMode(b.dataset.mode);
+    if (mode === 'blocks') initBlocks();
+    // A running game restarts in the new mode; the calibrated center is kept
+    if (camRunning && !setup) startNewGame(true);
+  }));
 
   function drawBoard() {
     const w = boardCanvas.clientWidth;
@@ -2019,7 +2249,7 @@
       currentGesture = pendingGesture;
 
       if (isHandShape()) {
-        if (lastShape === 'fist' && currentGesture === 'open_palm' && gameState === 'playing') {
+        if (lastShape === 'fist' && currentGesture === 'open_palm' && gameState === 'playing' && mode === 'classic') {
           rotateCurrent();
           rotateFlashUntil = now + 280;
         }
@@ -2040,7 +2270,7 @@
     const zy = dy > DEAD_Y ? 1 : dy < -DEAD_Y ? -1 : 0;
     activeZone = { x: zx, y: zy };
 
-    if (gameState === 'playing' && isHandShape()) {
+    if (gameState === 'playing' && mode === 'classic' && isHandShape()) {
       // Horizontal: continuous auto-repeat right/left when outside center deadzone
       if (zx !== 0) {
         const excess = Math.min(1, (Math.abs(dx) - DEAD_X) / (FULL_X - DEAD_X));
@@ -2777,7 +3007,14 @@
         updateGestureCards(now);
 
         const missingMs = now - lastHandSeenTime;
-        if (missingMs > 500) lastShape = null;
+        if (missingMs > 500) {
+          lastShape = null;
+          held = null;
+          anchor = null;
+          prevHand = null;
+          sel = 1;
+          cursor.x = 0.5;
+        }
         smoothCenter = null;
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
           setCamPill('NO HAND', 'warn');
@@ -2854,7 +3091,9 @@
         timeDisplay.textContent = formatTime(elapsedMs);
       }
 
-      if (flashTimer > 0) {
+      if (mode === 'blocks') {
+        dropAccumMs = 0;
+      } else if (flashTimer > 0) {
         flashTimer -= dt;
         if (flashTimer <= 0) finishLineClear();
       } else {
@@ -2872,7 +3111,8 @@
       }
     }
 
-    drawBoard();
+    if (mode === 'blocks') drawBlocks();
+    else drawBoard();
     runHandDetection(now);
     requestAnimationFrame(loop);
   }
@@ -2893,7 +3133,33 @@
 
   window.addEventListener('resize', resizeCanvases);
   resizeCanvases();
+  // Gesture icons live at the bottom of the left panel, so the camera gets their room
+  document.querySelector('.stats-capsule').appendChild(document.querySelector('.gesture-strip'));
+  const arrows = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+  document.querySelector('.stats-capsule').insertAdjacentHTML('beforeend', '<div class="drag-strip">' +
+    `<span data-g="fist">${FIST}${arrows('M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3')}</span>` +
+    `<span data-g="open_palm">${PALM}${arrows('M12 3v12M7 10l5 5 5-5M5 21h14')}</span></div>`);
+  // Gesture icons sit above the camera: fist on the left, palm on the right
+  const pill = document.getElementById('camStatusPill');
+  const head = document.createElement('div');
+  head.className = 'cam-head';
+  pill.before(head);
+  const slots = ['fist', 'open_palm'].map(() => document.createElement('div'));
+  head.append(slots[0], pill, slots[1]);
+  const cards = document.querySelectorAll('.gesture-card');
+  const drags = document.querySelectorAll('.drag-strip span');
+  slots.forEach((slot, i) => {
+    slot.className = 'cam-slot';
+    if (cards[i]) slot.append(cards[i]);
+    if (drags[i]) slot.append(drags[i]);
+  });
+  document.querySelector('.gesture-strip').remove();
+  // Classic uses the same icon style as 10×10: hand plus action arrow
+  cards[0].innerHTML = FIST + arrows('M3 9h18M7 5 3 9l4 4M17 5l4 4-4 4M12 9v12M8 17l4 4 4-4');
+  cards[1].innerHTML = PALM + arrows('M20 12a8 8 0 1 1-2.6-5.9M18 2v5h-5');
+  document.querySelector('.drag-strip').remove();
   applyLang();
+  setMode(mode);
   requestAnimationFrame(loop);
 })();
 </script>
