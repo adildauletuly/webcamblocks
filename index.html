@@ -869,7 +869,7 @@
   .stats-capsule .stat-block .stat-label, body.blocks .stats-capsule .stat-block .stat-label { font-size: clamp(11px, 2.1vh, 16px); }
   .stats-capsule .stat-block .stat-value, body.blocks .stats-capsule .stat-block .stat-value { font-size: min(clamp(16px, 3.1vh, 26px), 5.8vw); }
   .setup h2 { min-height: 44px; display: flex; align-items: center; justify-content: center; }
-  :root { --accent: #c9d1dc; --accent-rgb: 201, 209, 220; }
+  :root { --accent: #e6b84a; --accent-rgb: 230, 184, 74; }
   [fill="#49e6dd"] { fill: var(--accent); }
   [stroke="#49e6dd"] { stroke: var(--accent); }
   .board-frame { border-color: rgba(var(--accent-rgb), 0.7); }
@@ -3351,14 +3351,14 @@
   swatches.className = 'swatches';
   head.append(slots[0], pill, slots[1]);
   document.querySelector('.bezel-status').append(swatches);
-  const THEMES = [['#c9d1dc', '201, 209, 220'], ['#49e6dd', '73, 230, 221'], ['#e6b84a', '230, 184, 74'], ['#8b5cf6', '139, 92, 246'], ['#ff6fae', '255, 111, 174']];
+  const THEMES = [['#e6b84a', '230, 184, 74'], ['#c9d1dc', '201, 209, 220'], ['#49e6dd', '73, 230, 221'], ['#8b5cf6', '139, 92, 246'], ['#ff6fae', '255, 111, 174']];
   function setTheme(i) {
     [ACC, RGB] = THEMES[i];
     document.documentElement.style.setProperty('--accent', ACC);
     document.documentElement.style.setProperty('--accent-rgb', RGB);
     swatches.querySelectorAll('button').forEach((b, n) => b.classList.toggle('on', n === i));
     drawNext();
-    try { localStorage.setItem('webcamblocks-color2', i); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem('webcamblocks-color3', i); } catch (e) { /* storage blocked */ }
   }
   THEMES.forEach(([color], i) => {
     const b = document.createElement('button');
@@ -3369,7 +3369,7 @@
     swatches.append(b);
   });
   let theme = 0;
-  try { theme = Number(localStorage.getItem('webcamblocks-color2')) || 0; } catch (e) { /* storage blocked */ }
+  try { theme = Number(localStorage.getItem('webcamblocks-color3')) || 0; } catch (e) { /* storage blocked */ }
   setTheme(THEMES[theme] ? theme : 0);
   const cards = document.querySelectorAll('.gesture-card');
   const drags = document.querySelectorAll('.drag-strip span');
