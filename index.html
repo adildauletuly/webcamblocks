@@ -954,6 +954,11 @@
   .gesture-legend > .lg-pair { grid-column: 1 / 3; justify-self: stretch; margin: 0 10%; padding-top: 4px; border: 2px solid rgba(var(--accent-rgb), 0.7); border-top: 0; border-radius: 0 0 8px 8px; padding-bottom: 2px; }
   .gesture-legend > .lg-one { grid-column: 3; justify-self: stretch; margin: 0 8%; padding-top: 4px; border: 2px solid rgba(var(--accent-rgb), 0.7); border-top: 0; border-radius: 0 0 8px 8px; padding-bottom: 2px; }
   .gesture-legend b { font-size: clamp(10px, 1.7vh, 13px); }
+  /* Brackets wide enough for the longest word */
+  .gesture-legend { width: 96%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 4px; }
+  .gesture-legend > .lg-pair { margin: 0 2%; }
+  .gesture-legend > .lg-one { margin: 0; padding-left: 3px; padding-right: 3px; }
+  .gesture-legend b { white-space: nowrap; font-size: clamp(10px, 1.6vh, 12px); }
 </style>
 </head>
 <body>
@@ -1263,7 +1268,7 @@
  "CENTER": "ЦЕНТР",
  "PALM · ROTATE": "ПОВОРОТ",
  "HAND OK": "ЕСТЬ",
- "▲ SLOW": "▲ ТИШЕ",
+ "▲ SLOW": "▲ МЕДЛЕННО",
  "▼ DOWN": "▼ ВНИЗ",
  "Pause": "Пауза",
  "Play": "Играть",
