@@ -2270,6 +2270,7 @@
   let camBusy = false;
   let lastVideoTime = -1;
   let lastDetectMs = 0;
+  let nextDetectMs = 0;
   let lastHandSeenTime = 0;
   let handReturnSince = 0;
 
@@ -2826,7 +2827,7 @@
     camStream = await navigator.mediaDevices.getUserMedia({
       video: IS_MOBILE
         // 4:3 without browser cropping keeps the widest view of the sensor
-        ? { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 }, resizeMode: { ideal: 'none' } }
+        ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } }
         : { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false
     });
@@ -2943,7 +2944,7 @@
 
     const srcY = Math.round(vh * CROP_TOP);
     const srcH = vh - srcY;
-    const k = 640 / Math.max(vw, srcH);
+    const k = 384 / Math.max(vw, srcH);
     const w = Math.round(vw * k);
     const h = Math.round(srcH * k);
     const padX = Math.round(w * MARGIN);
@@ -3171,12 +3172,16 @@
     }
 
     // Throttle CV to ~22 fps to keep phones cool and game at 60 fps
-    if (now - lastDetectMs >= 45 && camVideo.currentTime !== lastVideoTime) {
+    if (now - lastDetectMs >= 45 && now >= nextDetectMs && camVideo.currentTime !== lastVideoTime) {
       lastDetectMs = now;
       lastVideoTime = camVideo.currentTime;
       let result;
       try {
+        const started = performance.now();
         result = detectHand(now);
+        // rest at least as long as the detection took, so video and game keep moving
+        const cost = performance.now() - started;
+        nextDetectMs = started + cost * 2;
       } catch (err) {
         console.error('Detection failed:', err);
         if (usingGpu) switchToCpu();
