@@ -975,6 +975,23 @@
   /* smaller icons and arrows, with clear space between neighbours */
   .gesture-legend .lg-icon { width: clamp(30px, 4.6vh, 36px); height: clamp(30px, 4.6vh, 36px); }
   .gesture-legend .lg-icon .hand-ico { width: 58%; height: 58%; }
+  /* Pause and game over: compact, at the top, with the advertising block below */
+  #boardOverlay[data-mode="paused"], #boardOverlay[data-mode="gameover"] { justify-content: flex-start; gap: 5px; padding-top: 4%; padding-bottom: 5%; }
+  #boardOverlay[data-mode="paused"] > :not(.ad-slot), #boardOverlay[data-mode="gameover"] > :not(.ad-slot) { margin-top: 0; margin-bottom: 0; flex: 0 0 auto; }
+  #boardOverlay[data-mode="paused"] .overlay-title, #boardOverlay[data-mode="gameover"] .overlay-title { font-size: clamp(14px, 2.4vh, 19px); }
+  #boardOverlay[data-mode="paused"] .overlay-sub, #boardOverlay[data-mode="gameover"] .overlay-sub,
+  #boardOverlay[data-mode="paused"] .overlay-hint, #boardOverlay[data-mode="gameover"] .overlay-hint { font-size: clamp(10px, 1.6vh, 12px); line-height: 1.25; }
+  #boardOverlay[data-mode="paused"] .game-btn, #boardOverlay[data-mode="gameover"] .game-btn { padding: 6px 8px; min-height: 0; font-size: 12px; }
+  #boardOverlay[data-mode="paused"] .game-btn span, #boardOverlay[data-mode="gameover"] .game-btn span { font-size: 12px; }
+  #boardOverlay[data-mode="paused"] .ad-slot, #boardOverlay[data-mode="gameover"] .ad-slot { display: flex; flex: 1 1 0; width: 92%; min-height: 0; margin-top: 4px; }
+  /* Calibration: texts keep their height, so the black window never changes size */
+  .setup .setup-icon { height: clamp(44px, 9vh, 72px); min-height: 0; flex: 0 0 auto; }
+  .setup .setup-text { height: 5.4em; min-height: 0; flex: 0 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: clamp(12px, 1.9vh, 15px); line-height: 1.3; }
+  .setup .setup-steps > span { min-height: 2.9em; }
+  .setup #setupCanvas { flex: 0 0 auto; height: clamp(160px, 36vh, 330px); margin: auto 0; }
+  #boardOverlay[data-mode="paused"] .ad-slot, #boardOverlay[data-mode="gameover"] .ad-slot { order: 10; }
+  #boardOverlay[data-mode="paused"] .game-btn, #boardOverlay[data-mode="gameover"] .game-btn { width: 82%; margin-left: auto; margin-right: auto; }
+  #boardOverlay[data-mode="gameover"] .overlay-title { color: #f2f4f7 !important; text-shadow: none; }
 </style>
 </head>
 <body>
@@ -2034,7 +2051,9 @@ if (window.NativeHand) {
   let tray = [];
   let held = null;       // index of the dragged piece
   let dropSpot = null;   // last spot seen while the fist was closed
-  let prevHand = null;
+  let armed = false;    // the hand has been open, so closing it may grab
+  let closedSince = 0;
+  let openSince = 0;
   let anchor = null;     // hand position that maps to the middle
   let sel = 1;
   const cursor = { x: 0.5, y: 0.5 };
@@ -2050,7 +2069,7 @@ if (window.NativeHand) {
     tray = [randomPiece(), randomPiece(), randomPiece()];
     held = null;
     dropSpot = null;
-    prevHand = null;
+    armed = false;
     anchor = null;
     sel = 1;
     cursor.x = 0.5;
@@ -2106,8 +2125,18 @@ if (window.NativeHand) {
     // choosing, and in the middle of the board right after grabbing
     const hand = isHandShape() && smoothCenter ? (currentGesture === 'pinch' ? 'fist' : currentGesture) : null;
     if (hand && !anchor && hand === 'open_palm') anchor = { ...getCenter() };
+    const closed = hand === 'fist';
+    if (!closed) closedSince = 0;
+    else if (!closedSince) closedSince = performance.now();
+    if (closed || !smoothCenter) openSince = 0;
+    else {
+      if (!openSince) openSince = performance.now();
+      armed = true;
+    }
     if (hand && anchor && gameState === 'playing') {
-      if (hand === 'fist' && prevHand === 'open_palm' && held === null && tray[sel]) {
+      // Only a fist or a pinch held for a moment grabs; an open palm never does
+      if (hand === 'fist' && armed && closedSince && performance.now() - closedSince >= 220 && held === null && tray[sel]) {
+        armed = false;
         held = sel;
         dropSpot = null;
         anchor = { ...smoothCenter };
@@ -2139,7 +2168,9 @@ if (window.NativeHand) {
         const col = Math.round((px - offX) / cell - m[0].length / 2);
         dropSpot = fits(m, row, col) ? [row, col] : null;
       }
-      if (hand === 'open_palm' && held !== null) {
+      // The piece is placed only when the fist or pinch is let go
+      const letGo = openSince && performance.now() - openSince >= (currentGesture === 'open_palm' ? 120 : 350);
+      if (held !== null && letGo) {
         const i = held;
         held = null;
         if (dropSpot) placePiece(i, ...dropSpot);
@@ -2147,7 +2178,6 @@ if (window.NativeHand) {
         sel = 1;
         cursor.x = 0.5;
       }
-      if (hand) prevHand = hand;
     }
     for (const el of document.querySelectorAll('.cam-slot span[data-g]')) {
       el.classList.toggle('on', el.dataset.g === hand);
@@ -2484,10 +2514,11 @@ if (window.NativeHand) {
       const tip = base + 3;
       const gap = dist3(lm[4], lm[tip]) / palmLen;
       // From the side the depth estimate is poor, so tips that meet in the picture count too
-      const meetOnScreen = flat && gap < 0.9 &&
+      const strict = typeof mode !== 'undefined' && mode === 'blocks';
+      const meetOnScreen = !strict && flat && gap < 0.9 &&
         Math.hypot(flat[4].x - flat[tip].x, flat[4].y - flat[tip].y) <
         Math.hypot(flat[9].x - flat[0].x, flat[9].y - flat[0].y) * (held ? 0.4 : 0.28);
-      if (gap > (held ? 0.7 : 0.55) && !meetOnScreen) continue;
+      if (gap > (held ? (strict ? 0.6 : 0.7) : (strict ? 0.38 : 0.55)) && !meetOnScreen) continue;
       // In a fist the fingers are folded back, which is not a pinch
       const reaching = straight(base) > 0.6 && dist3(lm[0], lm[tip]) > palmLen * 0.9;
       const othersUp = [5, 9, 13, 17].filter(f => f !== base && straight(f) > 0.8).length >= 2;
@@ -3475,7 +3506,7 @@ if (window.NativeHand) {
           lastShape = null;
           held = null;
           anchor = null;
-          prevHand = null;
+          armed = false;
           cursor.x = (sel + 0.5) / 3;
         }
         smoothCenter = null;
@@ -3613,7 +3644,7 @@ if (window.NativeHand) {
   swatches.className = 'swatches';
   head.append(slots[0], pill, slots[1]);
   document.querySelector('.bezel-status').append(swatches);
-  const THEMES = [['#e6b84a', '230, 184, 74'], ['#c9d1dc', '201, 209, 220'], ['#49e6dd', '73, 230, 221'], ['#8b5cf6', '139, 92, 246'], ['#ff6fae', '255, 111, 174'], ['#5ad469', '90, 212, 105'], ['#ff8a3d', '255, 138, 61'], ['#3b82f6', '59, 130, 246']];
+  const THEMES = [['#e6b84a', '230, 184, 74'], ['#ffffff', '255, 255, 255'], ['#ff4d4f', '255, 77, 79'], ['#8b5cf6', '139, 92, 246'], ['#ff6fae', '255, 111, 174'], ['#5ad469', '90, 212, 105'], ['#ff8a3d', '255, 138, 61'], ['#3b82f6', '59, 130, 246']];
   const colorBtn = document.createElement('button');
   colorBtn.type = 'button';
   colorBtn.className = 'color-btn';
