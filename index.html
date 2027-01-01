@@ -1229,6 +1229,70 @@
 </div>
 
 <script>
+/* Android app: camera and hand recognition are native, the page only gets the results */
+if (window.NativeHand) {
+  // Lighter drawing, so the page leaves the graphics chip to recognition:
+  // fewer pixels, no canvas shadows, 30 frames a second
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  Object.defineProperty(window, 'devicePixelRatio', { get: () => ratio });
+  Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { get: () => 0, set: () => {} });
+  const frame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = callback => frame(() => frame(callback));
+  const video = document.getElementById('camVideo');
+  const screen = document.createElement('canvas');
+  screen.id = 'camVideo';
+  let width = 480, height = 640, time = 0, ready = null;
+  Object.defineProperties(screen, {
+    videoWidth: { get: () => width },
+    videoHeight: { get: () => height },
+    currentTime: { get: () => time }
+  });
+  screen.play = async () => {};
+  video.replaceWith(screen);
+  const picture = new Image();
+  picture.onload = () => {
+    screen.width = picture.width;
+    screen.height = picture.height;
+    screen.getContext('2d').drawImage(picture, 0, 0);
+  };
+  const app = window.nativeApp = {
+    result: null,
+    ms: 0,
+    chip: 'GPU',
+    start() {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Camera timeout')), 60000);
+        ready = { resolve() { clearTimeout(timer); resolve(); }, reject(e) { clearTimeout(timer); reject(e); } };
+        let chip = null;
+        try { chip = localStorage.getItem('webcamblocks-chip'); } catch (e) { /* storage blocked */ }
+        NativeHand.chip(chip !== 'CPU');
+        NativeHand.start();
+      });
+    }
+  };
+  // Called by the app for every frame; the answer tells whether pictures are needed
+  window.onNativeHand = data => {
+    width = data.w;
+    height = data.h;
+    time++;
+    app.ms = data.ms;
+    app.chip = data.chip;
+    app.result = { landmarks: data.l, worldLandmarks: data.world };
+    if (data.jpg) picture.src = 'data:image/jpeg;base64,' + data.jpg;
+    if (ready) { ready.resolve(); ready = null; }
+    return !document.getElementById('setup').hidden;
+  };
+  window.onNativeError = (name, message) => {
+    if (!ready) return;
+    const err = new Error(message);
+    err.name = name;
+    ready.reject(err);
+    ready = null;
+  };
+}
+</script>
+
+<script>
 (() => {
   'use strict';
 
@@ -2025,7 +2089,7 @@
     // Relative control: the cursor starts in the middle of the tray while
     // choosing, and in the middle of the board right after grabbing
     const hand = isHandShape() && smoothCenter ? (currentGesture === 'pinch' ? 'fist' : currentGesture) : null;
-    if (hand && !anchor && hand === 'open_palm') anchor = { ...smoothCenter };
+    if (hand && !anchor && hand === 'open_palm') anchor = { ...getCenter() };
     if (hand && anchor && gameState === 'playing') {
       if (hand === 'fist' && prevHand === 'open_palm' && held === null && tray[sel]) {
         held = sel;
@@ -2043,7 +2107,14 @@
     }
     const px = offX + cursor.x * size;
     const py = held === null ? trayY + trayH / 2 : offY + cursor.y * size;
-    if (held === null && hand === 'open_palm') sel = Math.max(0, Math.min(2, Math.floor(cursor.x * 3)));
+    // One of the remaining pieces is always selected, so the outline never disappears.
+    // It changes only with a steady open palm, not while the hand is closing
+    if (held === null) {
+      const far = i => tray[i] ? Math.abs(cursor.x - (i + 0.5) / 3) : Infinity;
+      const best = [0, 1, 2].reduce((a, b) => (far(b) < far(a) ? b : a));
+      const steady = hand === 'open_palm' && pendingGesture === 'open_palm';
+      if (!tray[sel] || (steady && far(best) < far(sel) - 0.07)) sel = best;
+    }
 
     if (gameState === 'playing') {
       if (hand === 'fist' && held !== null && (pendingGesture === 'fist' || pendingGesture === 'pinch')) {
@@ -2085,9 +2156,12 @@
       cellsOf(m).forEach(([r, c]) => drawBlock(ctx, x + c * k, y + r * k, k, BLOCK_COLOR));
       ctx.globalAlpha = 1;
     };
+    // dividing line between the board and the new pieces
+    ctx.fillStyle = ACC;
+    ctx.fillRect(offX, offY + size + 3, size, 2);
     for (let i = 0; i < 3; i++) {
-      const hover = held === null && hand === 'open_palm' && sel === i;
-      box(offX + i * slotW + 2, trayY, slotW - 4, trayH, '#171b22', hover ? BLOCK_COLOR : '#2a303a');
+      const hover = held === null && sel === i && Boolean(tray[i]);
+      box(offX + i * slotW + 2, trayY, slotW - 4, trayH, hover ? `rgba(${RGB}, 0.2)` : '#171b22', hover ? ACC : '#2a303a');
       const m = tray[i];
       if (!m || held === i) continue;
       const k = Math.min((slotW - 12) / Math.max(3, m[0].length), (trayH - 8) / Math.max(3, m.length));
@@ -2770,11 +2844,144 @@
     }
   }
 
+  // Inside the Android app the library and the model come with the app
+  const IN_APP = location.hostname === 'webcamblocks.local';
+  const LIB = IN_APP ? location.origin + '/mp/' : 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
+  const MODEL = IN_APP ? LIB + 'hand_landmarker.task'
+    : 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+  /* Recognition in a separate thread, so video and game never wait for it */
+  const WORKER_CODE = `
+    let landmarker = null;
+    onmessage = async e => {
+      const msg = e.data;
+      try {
+        if (msg.lib) {
+          self.exports = {};
+          self.module = { exports: self.exports };
+          const code = await (await fetch(msg.lib + 'vision_bundle.cjs')).text();
+          (0, eval)(code);
+          const V = self.module.exports;
+          const files = await V.FilesetResolver.forVisionTasks(msg.lib + 'wasm');
+          const make = delegate => V.HandLandmarker.createFromOptions(files, {
+            canvas: delegate === 'GPU' ? new OffscreenCanvas(1, 1) : undefined,
+            baseOptions: { modelAssetPath: msg.model, delegate },
+            runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: msg.conf,
+            minHandPresenceConfidence: msg.conf, minTrackingConfidence: msg.conf
+          });
+          let used = msg.delegate;
+          try {
+            landmarker = await make(used);
+          } catch (err) {
+            used = 'CPU';
+            landmarker = await make(used);
+          }
+          postMessage({ ready: true, used });
+        } else {
+          const r = landmarker.detectForVideo(msg.frame, msg.time);
+          msg.frame.close();
+          postMessage({ result: { landmarks: r.landmarks, worldLandmarks: r.worldLandmarks } });
+        }
+      } catch (err) {
+        postMessage({ error: String(err) });
+      }
+    };`;
+
+  function startWorker() {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(new Blob([WORKER_CODE], { type: 'text/javascript' }));
+      const worker = new Worker(url);
+      let busy = false;
+      let sentAt = 0;
+      let wanted = 'CPU';
+      if (IN_APP) {
+        try { wanted = localStorage.getItem('webcamblocks-chip') || 'GPU'; } catch (e) { wanted = 'GPU'; }
+      }
+      const proxy = {
+        isWorker: true,
+        latest: null, // newest result not yet used by the game
+        detectForVideo(source, time) {
+          const result = this.latest;
+          this.latest = null;
+          if (busy && performance.now() - sentAt > (this.ms ? 5000 : 15000)) throw new Error('Recognition thread stopped');
+          if (!busy) {
+            busy = true;
+            sentAt = performance.now();
+            createImageBitmap(source)
+              .then(frame => worker.postMessage({ frame, time }, [frame]))
+              .catch(() => { busy = false; });
+          }
+          return result;
+        },
+        close() { worker.terminate(); }
+      };
+      const fail = err => { clearTimeout(timer); worker.terminate(); reject(err); };
+      const timer = setTimeout(() => fail(new Error('Recognition thread timeout')), 45000);
+      worker.onerror = fail;
+      worker.onmessage = e => {
+        busy = false;
+        if (e.data.ready) { clearTimeout(timer); proxy.used = e.data.used; resolve(proxy); }
+        else if (e.data.result) { proxy.ms = performance.now() - sentAt; proxy.latest = e.data.result; }
+        else if (e.data.error) { console.warn(e.data.error); fail(new Error(e.data.error)); proxy.failed = true; }
+      };
+      worker.postMessage({ lib: LIB, model: MODEL, conf: IS_MOBILE ? 0.3 : 0.5, delegate: wanted });
+    });
+  }
+
+  let workerBroken = false;
+
+  if (IN_APP) {
+    const meter = document.createElement('button');
+    meter.type = 'button';
+    meter.style.cssText = 'position:fixed;left:4px;bottom:0;z-index:50;border:0;padding:3px 6px;font:10px monospace;background:#000;color:#fff;opacity:.75';
+    document.body.append(meter);
+    let frames = 0;
+    const count = () => { frames++; requestAnimationFrame(count); };
+    requestAnimationFrame(count);
+    setInterval(() => {
+      const w = handLandmarker && handLandmarker.isWorker ? handLandmarker : null;
+      meter.textContent = `${frames} fps · ${w ? w.used + ' ' + Math.round(w.ms || 0) + ' ms' : handLandmarker ? 'page' : '-'}`;
+      frames = 0;
+    }, 1000);
+    meter.addEventListener('click', () => {
+      const next = handLandmarker && handLandmarker.used === 'GPU' ? 'CPU' : 'GPU';
+      try { localStorage.setItem('webcamblocks-chip', next); } catch (e) { /* storage blocked */ }
+      location.reload();
+    });
+    // lighter drawing: blur and soft shadows are costly on phones
+    const light = document.createElement('style');
+    light.textContent = '*{backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}';
+    document.head.append(light);
+  }
+
   async function initMediaPipe() {
     if (handLandmarker) return true;
-    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    if (window.nativeApp) {
+      handLandmarker = {
+        isWorker: true,
+        get latest() { return nativeApp.result; },
+        get ms() { return nativeApp.ms; },
+        get used() { return nativeApp.chip; },
+        detectForVideo() {
+          const result = nativeApp.result;
+          nativeApp.result = null;
+          return result;
+        },
+        close() {}
+      };
+      return true;
+    }
+    if (!workerBroken && window.Worker && window.createImageBitmap) {
+      try {
+        handLandmarker = await startWorker();
+        return true;
+      } catch (err) {
+        console.warn('Recognition thread is unavailable:', err);
+      }
+    }
+    const vision = await import(LIB + 'vision_bundle.mjs');
     const fileset = await vision.FilesetResolver.forVisionTasks(
-      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+      LIB + 'wasm'
     );
     visionLib = vision;
     visionFiles = fileset;
@@ -2797,7 +3004,7 @@
   function createLandmarker(delegate) {
     return visionLib.HandLandmarker.createFromOptions(visionFiles, {
       baseOptions: {
-        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+        modelAssetPath: MODEL,
         delegate
       },
       runningMode: 'VIDEO',
@@ -2824,6 +3031,11 @@
   }
 
   async function openCamera() {
+    if (window.nativeApp) {
+      await nativeApp.start();
+      camStream = { getTracks: () => [{ readyState: 'live', stop: () => NativeHand.stop() }] };
+      return;
+    }
     camStream = await navigator.mediaDevices.getUserMedia({
       video: IS_MOBILE
         // 4:3 without browser cropping keeps the widest view of the sensor
@@ -2940,7 +3152,7 @@
   function detectHand(now) {
     const vw = camVideo.videoWidth;
     const vh = camVideo.videoHeight;
-    if (!IS_MOBILE || !vw || !vh) return handLandmarker.detectForVideo(camVideo, now);
+    if (window.nativeApp || !IS_MOBILE || !vw || !vh) return handLandmarker.detectForVideo(camVideo, now);
 
     const srcY = Math.round(vh * CROP_TOP);
     const srcH = vh - srcY;
@@ -2960,6 +3172,7 @@
     inputCtx.drawImage(camVideo, 0, srcY, vw, srcH, padX, padY, w, h);
 
     const result = handLandmarker.detectForVideo(inputCanvas, now);
+    if (!result) return null;
     // Convert positions back to the coordinates of the original frame
     return {
       worldLandmarks: result.worldLandmarks,
@@ -3172,7 +3385,8 @@
     }
 
     // Throttle CV to ~22 fps to keep phones cool and game at 60 fps
-    if (now - lastDetectMs >= 45 && now >= nextDetectMs && camVideo.currentTime !== lastVideoTime) {
+    if ((handLandmarker.isWorker && handLandmarker.latest) ||
+        (now - lastDetectMs >= 45 && now >= nextDetectMs && camVideo.currentTime !== lastVideoTime)) {
       lastDetectMs = now;
       lastVideoTime = camVideo.currentTime;
       let result;
@@ -3184,12 +3398,26 @@
         nextDetectMs = started + cost * 2;
       } catch (err) {
         console.error('Detection failed:', err);
+        if (handLandmarker.isWorker) { // fall back to recognition on the page
+          // a stuck graphics mode restarts the thread on the CPU; anything else goes to the page
+          if (handLandmarker.used === 'GPU') {
+            try { localStorage.setItem('webcamblocks-chip', 'CPU'); } catch (e) { workerBroken = true; }
+          } else {
+            workerBroken = true;
+          }
+          handLandmarker.close();
+          handLandmarker = null;
+          initMediaPipe().catch(() => setCamPill('CV ERROR', 'err'));
+          return;
+        }
         if (usingGpu) switchToCpu();
         else setCamPill('CV ERROR', 'err');
         return;
       }
 
-      if (result && result.landmarks && result.landmarks.length > 0) {
+      if (!result) {
+        // the thread is still working on the frame
+      } else if (result.landmarks && result.landmarks.length > 0) {
         lastHandSeenTime = now;
         if (!handReturnSince) handReturnSince = now;
 
@@ -3229,8 +3457,7 @@
           held = null;
           anchor = null;
           prevHand = null;
-          sel = 1;
-          cursor.x = 0.5;
+          cursor.x = (sel + 0.5) / 3;
         }
         smoothCenter = null;
         if (cameraMode && gameState === 'playing' && missingMs > 1500) {
