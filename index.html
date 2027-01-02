@@ -4,25 +4,25 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WebcamBlocks</title>
+<title>Blocks: Gesture Play</title>
 <style>
   :root {
-    --bg-outer: #0e1116;
-    --shell-top: #171b22;
-    --shell-mid: #171b22;
-    --shell-bot: #0e1116;
+    --bg-outer: #141b2a;
+    --shell-top: #1c2436;
+    --shell-mid: #1c2436;
+    --shell-bot: #141b2a;
     --shell-rim: rgba(255, 255, 255, 0.11);
-    --seam-dark: rgba(8, 10, 13, 0.85);
+    --seam-dark: rgba(13, 18, 30, 0.85);
     --seam-light: rgba(255, 255, 255, 0.08);
-    --pink-frame: #2a303a;
-    --pink-glow: rgba(42, 48, 58, 0.28);
+    --pink-frame: #2f3a52;
+    --pink-glow: rgba(47, 58, 82, 0.28);
     --cyan-frame: var(--accent);
     --cyan-glow:  rgba(var(--accent-rgb), 0.22);
-    --panel-bg: #171b22;
+    --panel-bg: #1c2436;
     --panel-border: rgba(255, 255, 255, 0.08);
-    --screen-dark: #080a0d;
-    --cell-empty: #0e1116;
-    --cell-empty-border: #171b22;
+    --screen-dark: #0d121e;
+    --cell-empty: #141b2a;
+    --cell-empty-border: #1c2436;
     --gray-piece: #4b5360;
     --gray-piece-hi: rgba(255, 255, 255, 0.14);
     --gray-piece-lo: rgba(0, 0, 0, 0.35);
@@ -47,7 +47,7 @@
     height: 100%;
     overflow: hidden;
     background:
-      radial-gradient(circle at 50% 20%, #171b22 0%, #0e1116 55%, #080a0d 100%);
+      radial-gradient(circle at 50% 20%, #1c2436 0%, #141b2a 55%, #0d121e 100%);
     color: #fff;
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
     display: flex;
@@ -131,7 +131,7 @@
   .mini-btn {
     appearance: none;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(8, 10, 13, 0.42);
+    background: rgba(13, 18, 30, 0.42);
     color: #a3acb9;
     border-radius: 999px;
     padding: 2px 8px;
@@ -173,7 +173,7 @@
     gap: 1.5%;
   }
 
-  /* Header row: WEBCAMBLOCKS + Level */
+  /* Header row: BLOCKS: GESTURE PLAY + Level */
   .header-row {
     flex: 0 0 auto;
     display: flex;
@@ -257,7 +257,7 @@
     margin: 0 auto;
     padding: 4px;
     border-radius: 13px;
-    background: linear-gradient(180deg, #0e1116 0%, #0e1116 100%);
+    background: linear-gradient(180deg, #141b2a 0%, #141b2a 100%);
     border: 2.5px solid var(--pink-frame);
     box-shadow:
       0 0 14px var(--pink-glow),
@@ -281,7 +281,7 @@
     position: absolute;
     inset: 4px;
     border-radius: 9px;
-    background: rgba(8, 10, 13, 0.84);
+    background: rgba(13, 18, 30, 0.84);
     backdrop-filter: blur(4px);
     container-type: inline-size;
     display: flex;
@@ -451,7 +451,7 @@
 
   .dpad-arm-h, .dpad-arm-v {
     position: absolute;
-    background: linear-gradient(180deg, #2a303a 0%, #171b22 100%);
+    background: linear-gradient(180deg, #2f3a52 0%, #1c2436 100%);
     border: 2.5px solid var(--gold-trim);
     border-radius: 7px;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -2px 3px rgba(0, 0, 0, 0.45);
@@ -474,7 +474,7 @@
     right: 33%;
     top: 33%;
     bottom: 33%;
-    background: radial-gradient(circle at 38% 35%, #2a303a, #0e1116);
+    background: radial-gradient(circle at 38% 35%, #2f3a52, #141b2a);
     border-radius: 4px;
     pointer-events: none;
     z-index: 2;
@@ -505,7 +505,7 @@
     min-width: 0;
     overflow: hidden;
     border-radius: 16px;
-    background: linear-gradient(180deg, #171b22 0%, #171b22 100%);
+    background: linear-gradient(180deg, #1c2436 0%, #1c2436 100%);
     border: 1px solid var(--panel-border);
     box-shadow:
       inset 0 2px 6px rgba(0, 0, 0, 0.48),
@@ -568,7 +568,7 @@
     min-width: 0;
     min-height: 0;
     border-radius: 16px;
-    background: linear-gradient(180deg, #171b22 0%, #171b22 100%);
+    background: linear-gradient(180deg, #1c2436 0%, #1c2436 100%);
     border: 1px solid var(--panel-border);
     box-shadow:
       inset 0 2px 6px rgba(0, 0, 0, 0.45),
@@ -621,14 +621,14 @@
   }
   .cam-pill-status.ok { color: var(--accent); }
   .cam-pill-status.warn { color: #f2f4f7; }
-  .cam-pill-status.err { color: #2a303a; }
+  .cam-pill-status.err { color: #2f3a52; }
 
   /* Bottom move / rotate legend bar */
   .gesture-strip {
     flex: 0 0 29%;
     min-height: 0;
     border-radius: 10px;
-    background: #2a303a;
+    background: #2f3a52;
     border: 1px solid rgba(255, 255, 255, 0.06);
     display: grid;
     grid-template-columns: 1fr 1px 1fr;
@@ -704,7 +704,7 @@
     padding: 0;
     border-radius: 50%;
     border: 3.5px solid var(--gold-trim);
-    background: radial-gradient(circle at 35% 30%, #2a303a 0%, #171b22 68%, #0e1116 100%);
+    background: radial-gradient(circle at 35% 30%, #2f3a52 0%, #1c2436 68%, #141b2a 100%);
     box-shadow:
       0 5px 10px rgba(0, 0, 0, 0.6),
       inset 0 2px 3px rgba(255, 255, 255, 0.15),
@@ -726,10 +726,10 @@
   }
 
   /* Full-screen calibration before each game */
-  .setup { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 13, 0.5);
+  .setup { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(13, 18, 30, 0.5);
     padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
   .setup-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; width: min(92%, 410px); height: min(84%, 660px);
-    padding: 14px 12px; border-radius: 20px; background: #171b22; border: 2px solid var(--cyan-frame); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
+    padding: 14px 12px; border-radius: 20px; background: #1c2436; border: 2px solid var(--cyan-frame); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
   .setup-steps { display: flex; gap: 6px; width: 100%; max-width: 420px; }
   .setup-steps span { flex: 1; padding: 5px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); font-size: 12px; color: var(--text-muted); }
   .setup-steps i { font-style: normal; }
@@ -740,7 +740,7 @@
   .setup-icon { font-size: 44px; line-height: 1.1; }
   .setup-text { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; min-height: 2.6em; max-width: 420px; }
   #setupCanvas { flex: 1 1 0; min-height: 0; width: 100%; max-width: 540px; }
-  .setup-bar { width: 100%; max-width: 420px; height: 8px; border-radius: 4px; background: #2a303a; overflow: hidden; }
+  .setup-bar { width: 100%; max-width: 420px; height: 8px; border-radius: 4px; background: #2f3a52; overflow: hidden; }
   .setup-bar div { height: 100%; width: 0; background: var(--cyan-frame); }
   .setup-actions { display: flex; gap: 10px; width: 100%; max-width: 420px; }
   .setup-actions .game-btn { font-size: 15px; padding: 12px; flex-direction: row; gap: 8px; }
@@ -774,7 +774,7 @@
   @keyframes swap { 0%, 35% { opacity: 1; } 50%, 85% { opacity: 0; } 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .swap .hand-ico { animation: none; } .swap .hand-ico:first-child { opacity: 0; } }
   .setup-text { min-height: 0; }
-  .game-btn.primary, .game-btn.primary * { color: #0e1116; }
+  .game-btn.primary, .game-btn.primary * { color: #141b2a; }
   .game-btn .btn-sub { font-size: 13px; }
   .status-led.warn { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
   .cam-pill-status.warn { color: var(--accent); }
@@ -813,9 +813,9 @@
   .bezel-actions { flex: 0 0 auto; gap: 4px; }
   .mini-btn { min-width: 40px; padding: 4px 8px; font-size: 12px; }
   .brand { font-size: clamp(14px, 2.7vh, 23px); white-space: nowrap; }
-  .mode-switch { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: #0e1116; border: 1px solid #2a303a; }
+  .mode-switch { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: #141b2a; border: 1px solid #2f3a52; }
   .mode-btn { border: 0; border-radius: 999px; min-height: 32px; padding: 0 10px; background: none; color: #a3acb9; font: 700 12px system-ui, sans-serif; cursor: pointer; }
-  .mode-btn.on { background: var(--accent); color: #0e1116; }
+  .mode-btn.on { background: var(--accent); color: #141b2a; }
   .stats-capsule .gesture-strip { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; width: 100%; height: auto; margin-top: auto; padding: 0; }
   .stats-capsule .gesture-strip > :not(.gesture-card) { display: none; }
   .stats-capsule .gesture-strip > .gesture-card { flex: 0 0 auto; width: 100%; height: clamp(24px, 4.4vh, 40px); padding: 0; border: 0; }
@@ -827,7 +827,7 @@
   body.blocks .side-deco { display: none; }
   body.blocks .board-frame { flex: 1; width: 100%; aspect-ratio: auto; }
   .drag-strip { display: none; flex-direction: column; gap: 3px; width: 100%; margin-top: auto; }
-  .drag-strip span { display: flex; align-items: center; justify-content: center; gap: 6px; height: clamp(26px, 5vh, 44px); border-radius: 8px; background: #2a303a; color: #f2f4f7; }
+  .drag-strip span { display: flex; align-items: center; justify-content: center; gap: 6px; height: clamp(26px, 5vh, 44px); border-radius: 8px; background: #2f3a52; color: #f2f4f7; }
   .drag-strip span.on { background:  rgba(var(--accent-rgb), 0.25); }
   .drag-strip .hand-ico { width: clamp(20px, 3.6vh, 30px); height: clamp(20px, 3.6vh, 30px); color: var(--accent); }
   body.blocks .drag-strip { display: flex; }
@@ -839,7 +839,7 @@
   .cam-slot > * { width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border-radius: 8px; box-sizing: border-box; }
   .cam-slot .gesture-card { display: flex; align-items: center; justify-content: center; }
   .cam-slot .gesture-icon-svg { width: 100%; height: 100%; }
-  .cam-slot span[data-g] { display: none; align-items: center; justify-content: center; gap: 4px; background: #2a303a; color: #f2f4f7; }
+  .cam-slot span[data-g] { display: none; align-items: center; justify-content: center; gap: 4px; background: #2f3a52; color: #f2f4f7; }
   .cam-slot .hand-ico { width: clamp(18px, 3.4vh, 28px); height: clamp(18px, 3.4vh, 28px); color: var(--accent); }
   body.blocks .cam-slot .gesture-card { display: none; }
   body.blocks .cam-slot span[data-g] { display: flex; }
@@ -857,7 +857,7 @@
   body.blocks .stats-capsule .stat-label { font-size: clamp(13px, 2.4vh, 19px); }
   body.blocks .stats-capsule .stat-value { font-size: min(clamp(18px, 3.6vh, 30px), 6.4vw); }
   .cam-slot .gesture-card > svg:not(.hand-ico) { width: 16px; height: 16px; flex: 0 0 16px; }
-  .cam-slot .gesture-card { flex-direction: row; gap: 4px; background: #2a303a; color: #f2f4f7; border: 0; }
+  .cam-slot .gesture-card { flex-direction: row; gap: 4px; background: #2f3a52; color: #f2f4f7; border: 0; }
   .cam-slot .gesture-card.active, .cam-slot .gesture-card.active-rotate { background:  rgba(var(--accent-rgb), 0.3); }
   /* 10×10 keeps the gray side pieces, like classic */
   
@@ -869,7 +869,7 @@
   .stats-capsule .stat-block .stat-label, body.blocks .stats-capsule .stat-block .stat-label { font-size: clamp(11px, 2.1vh, 16px); }
   .stats-capsule .stat-block .stat-value, body.blocks .stats-capsule .stat-block .stat-value { font-size: min(clamp(16px, 3.1vh, 26px), 5.8vw); }
   .setup h2 { min-height: 44px; display: flex; align-items: center; justify-content: center; }
-  :root { --accent: #e6b84a; --accent-rgb: 230, 184, 74; }
+  :root { --accent: #ff8a3d; --accent-rgb: 255, 138, 61; }
   [fill="#49e6dd"] { fill: var(--accent); }
   [stroke="#49e6dd"] { stroke: var(--accent); }
   .board-frame { border-color: rgba(var(--accent-rgb), 0.7); }
@@ -877,7 +877,7 @@
   .bezel-status .swatches { justify-content: flex-start; gap: 6px; padding: 3px; overflow: visible; }
   
   .swatches { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; gap: 5px; }
-  .swatches button { width: clamp(17px, 3vh, 24px); height: clamp(17px, 3vh, 24px); flex: 0 0 auto; padding: 0; border-radius: 50%; border: 2px solid #0e1116; cursor: pointer; }
+  .swatches button { width: clamp(17px, 3vh, 24px); height: clamp(17px, 3vh, 24px); flex: 0 0 auto; padding: 0; border-radius: 50%; border: 2px solid #141b2a; cursor: pointer; }
   .swatches button.on { box-shadow: 0 0 0 2px #f2f4f7; }
   .ad-slot { display: none; width: 86%; min-height: 18%; margin-top: 4%; align-items: center; justify-content: center; border: 1px dashed #4b5360; border-radius: 10px; color: #a3acb9; font-size: 13px; }
   #boardOverlay[data-mode="idle"] .ad-slot { display: flex; }
@@ -901,10 +901,10 @@
   .cam-head .cam-slot .hand-ico { width: clamp(17px, 3vh, 26px); height: clamp(17px, 3vh, 26px); }
   .cam-head .cam-slot .gesture-card, .cam-head .cam-slot span[data-g] { gap: 1px; }
   .cam-head .cam-slot .gesture-card > svg:not(.hand-ico), .cam-head .cam-slot span[data-g] > svg:not(.hand-ico) { width: 13px; height: 13px; flex: 0 0 13px; }
-  .pinch-slot { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #2a303a; color: var(--accent); }
+  .pinch-slot { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #2f3a52; color: var(--accent); }
   /* While pinching only the pinch button lights up */
   body.pinching .pinch-slot { background: rgba(var(--accent-rgb), 0.35); animation: blink 0.7s ease-in-out infinite; }
-  body.pinching .cam-slot .gesture-card, body.pinching .cam-slot span[data-g] { background: #2a303a !important; animation: none !important; }
+  body.pinching .cam-slot .gesture-card, body.pinching .cam-slot span[data-g] { background: #2f3a52 !important; animation: none !important; }
   /* Fist and pinch form one button */
   .cam-head .cam-slot.pinch-slot { margin-left: -4px; flex-basis: clamp(28px, 5vh, 44px); border-radius: 0 8px 8px 0; }
   .cam-head .cam-slot:has(+ .pinch-slot) > * { border-radius: 8px 0 0 8px !important; }
@@ -913,7 +913,7 @@
   .cam-head .cam-slot:has(+ .pinch-slot) > * { justify-content: flex-end; gap: 5px; padding-right: 2px; }
   .cam-head .cam-slot.pinch-slot { justify-content: flex-start; padding-left: 3px; flex-basis: clamp(26px, 4.6vh, 36px); }
   .bezel-status .swatches { gap: 5px; }
-  .gesture-group { display: flex; flex: 0 0 auto; border-radius: 8px; background: #2a303a; }
+  .gesture-group { display: flex; flex: 0 0 auto; border-radius: 8px; background: #2f3a52; }
   .gesture-group .cam-slot, .gesture-group .cam-slot.pinch-slot { margin: 0; padding: 0; flex: 0 0 auto; width: auto; background: none; }
   .gesture-group .cam-slot > *, .gesture-group .cam-slot:has(+ .pinch-slot) > * { padding: 0 4px; justify-content: center; border-radius: 8px !important; background: none; gap: 5px; }
   .gesture-group .cam-slot.pinch-slot { padding: 0 4px; border-radius: 8px; }
@@ -962,9 +962,9 @@
   .top-bezel { position: relative; z-index: 15; }
   .bezel-status { overflow: visible; }
   .bezel-status .swatches { position: relative; flex: 0 0 auto; padding: 0; gap: 0; }
-  .bezel-status .color-btn { width: auto; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 999px; border: 1px solid #2a303a; background: #171b22; color: #f2f4f7; }
+  .bezel-status .color-btn { width: auto; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 999px; border: 1px solid #2f3a52; background: #1c2436; color: #f2f4f7; }
   .color-btn i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
-  .color-list { display: none; position: absolute; left: 0; top: calc(100% + 6px); grid-template-columns: repeat(4, 30px); gap: 10px; padding: 10px; border-radius: 14px; background: #171b22; border: 1px solid #4b5360; }
+  .color-list { display: none; position: absolute; left: 0; top: calc(100% + 6px); grid-template-columns: repeat(4, 30px); gap: 10px; padding: 10px; border-radius: 14px; background: #1c2436; border: 1px solid #4b5360; }
   .color-list.open { display: grid; }
   .bezel-status .color-list button { width: 30px; height: 30px; }
   .gesture-legend .lg-icon { align-items: flex-end; gap: 1px; }
@@ -992,6 +992,50 @@
   #boardOverlay[data-mode="paused"] .ad-slot, #boardOverlay[data-mode="gameover"] .ad-slot { order: 10; }
   #boardOverlay[data-mode="paused"] .game-btn, #boardOverlay[data-mode="gameover"] .game-btn { width: 82%; margin-left: auto; margin-right: auto; }
   #boardOverlay[data-mode="gameover"] .overlay-title { color: #f2f4f7 !important; text-shadow: none; }
+  /* polished shine on buttons, the selected mode and all colour circles */
+  .game-btn.primary, .mode-btn.on, .color-btn i, .color-list button { background-image: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,0.25) 55%, rgba(255,255,255,0.65) 75%, rgba(0,0,0,0.12) 100%) !important; }
+  /* the name in one line, with smaller mode buttons beside it */
+  .brand { flex-direction: row; align-items: baseline; gap: 0.3em; font-size: min(3.9vw, 2.15vh, 19px); letter-spacing: -0.01em; min-width: 0; }
+  .brand .tris { font-size: 1em; }
+  .mode-switch { flex: 0 0 auto; gap: 2px; padding: 2px; }
+  .mode-btn { min-height: 26px; padding: 0 7px; font-size: min(2.9vw, 1.6vh, 12px); }
+  .game-btn.primary, .mode-btn.on { background-color: var(--accent) !important; }
+  .brand .tris { margin-left: 0.3em; }
+  /* The gray side pieces stay put: both modes share one three-column layout */
+  body .playfield-row, body.blocks .playfield-row { display: grid; grid-template-columns: 11% minmax(0, 1fr) 11%; grid-template-rows: minmax(0, 1fr); gap: 1%; }
+  body .side-deco, body.blocks .side-deco { display: flex; }
+  body .side-deco .deco-slot, body.blocks .side-deco .deco-slot { justify-content: center; padding: 0; }
+  /* Side pieces: four per side, mirrored, evenly spaced, away from the edges */
+  body .playfield-row, body.blocks .playfield-row { grid-template-columns: 14% minmax(0, 1fr) 14%; gap: 0; }
+  body .side-deco, body.blocks .side-deco { justify-content: space-evenly; align-items: center; padding: 0; }
+  body .side-deco.left, body.blocks .side-deco.left { padding-left: 1%; }
+  body .side-deco.right, body.blocks .side-deco.right { padding-right: 1%; }
+  body .side-deco .deco-slot, body.blocks .side-deco .deco-slot { flex: 0 0 auto; width: 100%; height: 12%; display: flex; align-items: center; }
+  body .side-deco.left .deco-slot:nth-child(5) { display: none; }
+  .side-deco .deco-svg { width: clamp(20px, 3.8vh, 36px); max-width: 72%; max-height: 100%; }
+  .side-deco .deco-svg.tall { width: auto; height: 100%; max-width: 72%; max-height: clamp(26px, 5.4vh, 50px); }
+  body.blocks .board-frame { width: 98%; margin: auto; }
+  /* one straight column per side: no leftover offsets */
+  body .side-deco .deco-slot, body.blocks .side-deco .deco-slot { justify-content: center !important; padding: 0 !important; margin: 0 !important; transform: none !important; }
+  body .side-deco .deco-svg { margin: 0 !important; transform: none !important; position: static !important; }
+  /* game over: no extra lines, and a banner slides down from the top */
+  #boardOverlay[data-mode="gameover"] .overlay-sub, #boardOverlay[data-mode="gameover"] .overlay-hint { display: none; }
+  .top-ad { position: fixed; z-index: 40; top: env(safe-area-inset-top, 0px); left: 50%; width: min(100vw, 56.25vh, 100%); width: min(100vw, 56.25dvh); height: clamp(50px, 8vh, 90px);
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px dashed #6b7890; border-radius: 0 0 10px 10px; background: #1c2436; color: #a3acb9; font-size: 14px;
+    transform: translate(-50%, -130%); visibility: hidden; transition: transform 0.35s ease-out, visibility 0.35s; }
+  body[data-overlay="gameover"] .top-ad, body[data-overlay="lost"] .top-ad { transform: translate(-50%, 0); visibility: visible; }
+  /* phones and the app: standard 320×50 */
+  @media (max-width: 600px) { .top-ad { width: min(320px, 100vw); height: 50px; } }
+  /* the banner slides up from the bottom; the game over title stays on one line */
+  .top-ad { top: auto; bottom: env(safe-area-inset-bottom, 0px); border-radius: 10px 10px 0 0; transform: translate(-50%, 130%); }
+  #boardOverlay[data-mode="gameover"] .overlay-title { font-size: clamp(11px, min(1.9vh, 3.7vw), 17px) !important; white-space: nowrap; letter-spacing: 0; line-height: 1.3; }
+  /* pause: Resume and Restart side by side */
+  #boardOverlay[data-mode="paused"] .btn-stack { display: flex; flex-direction: row; justify-content: center; gap: 4px; width: 92%; }
+  #boardOverlay[data-mode="paused"] .btn-stack .game-btn { flex: 1 1 0; width: auto; min-width: 0; margin: 0; padding: 7px 2px; white-space: nowrap; }
+  #boardOverlay[data-mode="paused"] .btn-stack .game-btn, #boardOverlay[data-mode="paused"] .btn-stack .game-btn span { font-size: clamp(9px, min(1.5vh, 2.9vw), 12px); }
+  #boardOverlay[data-mode="paused"] .btn-stack { width: 96%; gap: 3px; }
+  #boardOverlay[data-mode="paused"] .btn-stack .game-btn { flex: 1 1 auto; padding-left: 1px; padding-right: 1px; letter-spacing: 0; }
+  @media (max-width: 340px) { #boardOverlay[data-mode="paused"] .btn-stack .game-btn, #boardOverlay[data-mode="paused"] .btn-stack .game-btn span { font-size: 8.5px; } }
 </style>
 </head>
 <body>
@@ -999,7 +1043,7 @@
 <!-- Hand icons: Phosphor Icons, MIT License, (c) 2023 Phosphor Icons -->
 
 
-<main class="console" role="application" aria-label="WEBCAMBLOCKS">
+<main class="console" role="application" aria-label="BLOCKS: GESTURE PLAY">
   <!-- Top bezel with subtle status LED, Mute & Pause -->
   <div class="top-bezel">
     <div class="bezel-status">
@@ -1018,7 +1062,7 @@
   <!-- Upper half: Brand, Level, side upright gray pieces, big pink Block board -->
   <section class="upper-half">
     <header class="header-row">
-      <div class="brand"><span class="handy">WEBCAM</span><span class="tris">BLOCKS</span></div>
+      <div class="brand"><span class="handy">BLOCKS:</span><span class="tris">GESTURE PLAY</span></div>
       <div class="mode-switch">
         <button type="button" class="mode-btn" data-mode="classic" data-en="Classic">Classic</button>
         <button type="button" class="mode-btn" data-mode="blocks">10×10</button>
@@ -1082,7 +1126,7 @@
 
         <!-- Start / Pause / Game Over overlay -->
         <div id="boardOverlay" class="board-overlay" data-mode="idle">
-          <h2 id="overlayTitle" class="overlay-title accent">WEBCAMBLOCKS</h2>
+          <h2 id="overlayTitle" class="overlay-title accent">BLOCKS: GESTURE PLAY</h2>
           <p id="overlaySub" class="overlay-sub">
             </p>
           <div id="overlayStats" class="overlay-stats" style="display:none;">
@@ -1240,6 +1284,7 @@
   </section>
 </main>
 
+<div class="top-ad">Advertising</div>
 <div id="setup" class="setup" hidden role="dialog" aria-modal="true">
  <div class="setup-card">
   <button class="mini-btn lang-btn setup-lang" type="button" title="Язык / Language" aria-label="Язык / Language"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>⇄</button>
@@ -1780,6 +1825,7 @@ if (window.NativeHand) {
 
   function setOverlay(mode, message = '') {
     document.getElementById('boardOverlay').dataset.mode = mode;
+    document.body.dataset.overlay = mode === 'paused' && pauseReason === 'hand_lost' ? 'lost' : mode;
     overlayState = [mode, message];
     if (mode === 'hidden') {
       boardOverlay.classList.add('hidden');
@@ -1787,7 +1833,7 @@ if (window.NativeHand) {
     }
     boardOverlay.classList.remove('hidden');
     if (mode === 'idle') {
-      overlayTitle.textContent = 'WEBCAMBLOCKS';
+      overlayTitle.textContent = 'BLOCKS: GESTURE PLAY';
       overlayTitle.className = 'overlay-title accent';
       overlaySub.innerHTML = tr('Fist or palm: left and right move, up slows, down drops.<br>Fist → palm rotates.');
       overlayStats.style.display = 'none';
@@ -2028,6 +2074,10 @@ if (window.NativeHand) {
     }
 
     ctx.fillStyle = color;
+    const mix = (to, k) => 'rgb(' + RGB.split(',').map(v => Math.round(Number(v) + (to - Number(v)) * k)).join(',') + ')';
+    const shine = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+    [[0, mix(255, 0.85)], [0.35, mix(255, 0)], [0.55, mix(0, 0.3)], [0.75, mix(255, 0.65)], [1, mix(0, 0.15)]].forEach(([at, c]) => shine.addColorStop(at, c));
+    ctx.fillStyle = shine;
     roundRectPath(ctx, bx, by, bs, bs, r);
     ctx.fill();
 
@@ -2052,7 +2102,11 @@ if (window.NativeHand) {
   let held = null;       // index of the dragged piece
   let dropSpot = null;   // last spot seen while the fist was closed
   let armed = false;    // the hand has been open, so closing it may grab
+  const GRAB_MS = 350;  // how long the closed hand has to rest before it grabs
+  const STILL = 0.035;  // and how far it may drift meanwhile (share of the frame)
   let closedSince = 0;
+  let closedAt = null;
+  let palmSince = 0;
   let openSince = 0;
   let anchor = null;     // hand position that maps to the middle
   let sel = 1;
@@ -2126,16 +2180,23 @@ if (window.NativeHand) {
     const hand = isHandShape() && smoothCenter ? (currentGesture === 'pinch' ? 'fist' : currentGesture) : null;
     if (hand && !anchor && hand === 'open_palm') anchor = { ...getCenter() };
     const closed = hand === 'fist';
-    if (!closed) closedSince = 0;
-    else if (!closedSince) closedSince = performance.now();
-    if (closed || !smoothCenter) openSince = 0;
-    else {
-      if (!openSince) openSince = performance.now();
-      armed = true;
+    // A hand that is passing over the pieces must not grab them: the newest frame
+    // has to agree that it is closed, and it has to rest in one place
+    if (!closed || (pendingGesture !== 'fist' && pendingGesture !== 'pinch')) {
+      closedSince = 0;
+    } else if (!closedSince || Math.hypot(smoothCenter.x - closedAt.x, smoothCenter.y - closedAt.y) > STILL) {
+      closedSince = performance.now();
+      closedAt = { ...smoothCenter };
     }
+    // Grabbing is possible only after a clearly open palm
+    if (hand !== 'open_palm' || pendingGesture !== 'open_palm') palmSince = 0;
+    else if (!palmSince) palmSince = performance.now();
+    else if (performance.now() - palmSince >= 150) armed = true;
+    if (closed || !smoothCenter) openSince = 0;
+    else if (!openSince) openSince = performance.now();
     if (hand && anchor && gameState === 'playing') {
       // Only a fist or a pinch held for a moment grabs; an open palm never does
-      if (hand === 'fist' && armed && closedSince && performance.now() - closedSince >= 220 && held === null && tray[sel]) {
+      if (hand === 'fist' && armed && closedSince && performance.now() - closedSince >= GRAB_MS && held === null && tray[sel]) {
         armed = false;
         held = sel;
         dropSpot = null;
@@ -2183,7 +2244,7 @@ if (window.NativeHand) {
       el.classList.toggle('on', el.dataset.g === hand);
     }
 
-    ctx.fillStyle = '#0e1116';
+    ctx.fillStyle = '#141b2a';
     ctx.fillRect(0, 0, w, h);
     const box = (x, y, bw, bh, fill, stroke) => {
       roundRectPath(ctx, x, y, bw, bh, 6);
@@ -2194,7 +2255,7 @@ if (window.NativeHand) {
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         if (board10[r][c]) drawBlock(ctx, offX + c * cell, offY + r * cell, cell, BLOCK_COLOR);
-        else box(offX + c * cell + 1, offY + r * cell + 1, cell - 2, cell - 2, '#171b22');
+        else box(offX + c * cell + 1, offY + r * cell + 1, cell - 2, cell - 2, '#1c2436');
       }
     }
     const draw = (m, x, y, k, alpha) => {
@@ -2207,11 +2268,16 @@ if (window.NativeHand) {
     ctx.fillRect(offX, offY + size + 3, size, 2);
     for (let i = 0; i < 3; i++) {
       const hover = held === null && sel === i && Boolean(tray[i]);
-      box(offX + i * slotW + 2, trayY, slotW - 4, trayH, hover ? `rgba(${RGB}, 0.2)` : '#171b22', hover ? ACC : '#2a303a');
+      box(offX + i * slotW + 2, trayY, slotW - 4, trayH, hover ? `rgba(${RGB}, 0.2)` : '#1c2436', hover ? ACC : '#2f3a52');
       const m = tray[i];
       if (!m || held === i) continue;
       const k = Math.min((slotW - 12) / Math.max(3, m[0].length), (trayH - 8) / Math.max(3, m.length));
       draw(m, offX + i * slotW + (slotW - m[0].length * k) / 2, trayY + (trayH - m.length * k) / 2, k, fitsAnywhere(m) ? 1 : 0.3);
+    }
+    // filling bar under the selected piece while it is being grabbed
+    if (held === null && armed && closedSince && tray[sel]) {
+      ctx.fillStyle = ACC;
+      ctx.fillRect(offX + sel * slotW + 8, trayY + trayH - 7, (slotW - 16) * Math.min(1, (performance.now() - closedSince) / GRAB_MS), 4);
     }
     if (held !== null) {
       const m = tray[held];
@@ -2248,7 +2314,7 @@ if (window.NativeHand) {
     const h = boardCanvas.clientHeight;
     if (!w || !h) return;
 
-    boardCtx.fillStyle = '#0e1116';
+    boardCtx.fillStyle = '#141b2a';
     boardCtx.fillRect(0, 0, w, h);
 
     const cellW = w / COLS;
@@ -2261,7 +2327,7 @@ if (window.NativeHand) {
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const gap = Math.max(1, cell * 0.055);
-        boardCtx.fillStyle = '#0e1116';
+        boardCtx.fillStyle = '#141b2a';
         roundRectPath(boardCtx, offX + c * cell + gap, offY + r * cell + gap, cell - gap * 2, cell - gap * 2, Math.max(2, cell * 0.18));
         boardCtx.fill();
       }
@@ -2345,7 +2411,7 @@ if (window.NativeHand) {
 
   /* =========================================================
      4. MediaPipe Hand Landmarker & Gesture Controller
-        - Pure black background (#080a0d) + compact green skeleton
+        - Pure black background (#0d121e) + compact green skeleton
         - Fist (move): relative anchor drag left/right/down
         - Open Palm (rotate): 1x rotation with debounce latch
         - Auto-pause if hand missing > 1.5s in camera mode
@@ -2763,7 +2829,7 @@ if (window.NativeHand) {
     if (!w || !h) return;
 
     // Pure dark purple-black screen (strictly matching approved v7 mockup)
-    camCtx.fillStyle = '#080a0d';
+    camCtx.fillStyle = '#0d121e';
     camCtx.fillRect(0, 0, w, h);
 
     // Draw coordinate grid + center crosshair + SLOW/DOWN/L/R zones
@@ -3644,7 +3710,7 @@ if (window.NativeHand) {
   swatches.className = 'swatches';
   head.append(slots[0], pill, slots[1]);
   document.querySelector('.bezel-status').append(swatches);
-  const THEMES = [['#e6b84a', '230, 184, 74'], ['#ffffff', '255, 255, 255'], ['#ff4d4f', '255, 77, 79'], ['#8b5cf6', '139, 92, 246'], ['#ff6fae', '255, 111, 174'], ['#5ad469', '90, 212, 105'], ['#ff8a3d', '255, 138, 61'], ['#3b82f6', '59, 130, 246']];
+  const THEMES = [['#ff8a3d', '255, 138, 61'], ['#e6b84a', '230, 184, 74'], ['#cfd8e6', '207, 216, 230'], ['#ff4d4f', '255, 77, 79'], ['#a970ff', '169, 112, 255'], ['#ff6fae', '255, 111, 174'], ['#5ad469', '90, 212, 105'], ['#5cb8ff', '92, 184, 255']];
   const colorBtn = document.createElement('button');
   colorBtn.type = 'button';
   colorBtn.className = 'color-btn';
@@ -3659,10 +3725,11 @@ if (window.NativeHand) {
     [ACC, RGB] = THEMES[i];
     document.documentElement.style.setProperty('--accent', ACC);
     document.documentElement.style.setProperty('--accent-rgb', RGB);
+    document.body.classList.toggle('silver', ACC === '#cfd8e6');
     colorList.classList.remove('open');
     colorList.querySelectorAll('button').forEach((b, n) => b.classList.toggle('on', n === i));
     drawNext();
-    try { localStorage.setItem('webcamblocks-color3', i); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem('webcamblocks-color4', i); } catch (e) { /* storage blocked */ }
   }
   THEMES.forEach(([color], i) => {
     const b = document.createElement('button');
@@ -3673,7 +3740,7 @@ if (window.NativeHand) {
     colorList.append(b);
   });
   let theme = 0;
-  try { theme = Number(localStorage.getItem('webcamblocks-color3')) || 0; } catch (e) { /* storage blocked */ }
+  try { theme = Number(localStorage.getItem('webcamblocks-color4')) || 0; } catch (e) { /* storage blocked */ }
   setTheme(THEMES[theme] ? theme : 0);
   const cards = document.querySelectorAll('.gesture-card');
   const drags = document.querySelectorAll('.drag-strip span');
