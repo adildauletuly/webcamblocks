@@ -1036,6 +1036,15 @@
   #boardOverlay[data-mode="paused"] .btn-stack { width: 96%; gap: 3px; }
   #boardOverlay[data-mode="paused"] .btn-stack .game-btn { flex: 1 1 auto; padding-left: 1px; padding-right: 1px; letter-spacing: 0; }
   @media (max-width: 340px) { #boardOverlay[data-mode="paused"] .btn-stack .game-btn, #boardOverlay[data-mode="paused"] .btn-stack .game-btn span { font-size: 8.5px; } }
+  /* hand lost: one button only, and the reason on one line */
+  body[data-overlay="lost"] #startCamBtn { display: none !important; } /* the script sets display inline */
+  body[data-overlay="lost"] #boardOverlay .btn-stack .game-btn { flex: 0 1 70%; }
+  #boardOverlay[data-mode="paused"] .overlay-sub { white-space: nowrap; font-size: clamp(8px, min(1.55vh, 2.6vw), 12px) !important; letter-spacing: -0.01em; }
+  #pauseBtn { display: none !important; } /* hand loss pauses the game by itself */
+  .bezel-actions { align-items: center; gap: 4px; }
+  .bezel-actions .mode-btn { min-height: 30px; }
+  .brand { font-size: min(3.9vw, 2.15vh, 19px); }
+  .upper-half .brand { margin: 0; margin-right: auto; }
 </style>
 </head>
 <body>
@@ -2581,12 +2590,12 @@ if (window.NativeHand) {
       const gap = dist3(lm[4], lm[tip]) / palmLen;
       // From the side the depth estimate is poor, so tips that meet in the picture count too
       const strict = typeof mode !== 'undefined' && mode === 'blocks';
-      const meetOnScreen = !strict && flat && gap < 0.9 &&
+      const meetOnScreen = flat && gap < 0.9 && straight(base) < 0.93 && // a straight finger is an open palm
         Math.hypot(flat[4].x - flat[tip].x, flat[4].y - flat[tip].y) <
-        Math.hypot(flat[9].x - flat[0].x, flat[9].y - flat[0].y) * (held ? 0.4 : 0.28);
-      if (gap > (held ? (strict ? 0.6 : 0.7) : (strict ? 0.38 : 0.55)) && !meetOnScreen) continue;
+        Math.hypot(flat[9].x - flat[0].x, flat[9].y - flat[0].y) * (held ? 0.4 : (strict ? 0.24 : 0.28));
+      if (gap > (held ? 0.7 : (strict ? 0.45 : 0.55)) && !meetOnScreen) continue;
       // In a fist the fingers are folded back, which is not a pinch
-      const reaching = straight(base) > 0.6 && dist3(lm[0], lm[tip]) > palmLen * 0.9;
+      const reaching = straight(base) > (meetOnScreen ? 0.42 : 0.6) && dist3(lm[0], lm[tip]) > palmLen * (meetOnScreen ? 0.75 : 0.9);
       const othersUp = [5, 9, 13, 17].filter(f => f !== base && straight(f) > 0.8).length >= 2;
       if (reaching || othersUp) return 'pinch';
     }
@@ -3782,6 +3791,8 @@ if (window.NativeHand) {
     // small arrows on all four sides: the hand can move the piece in any direction
     slot.insertAdjacentHTML('beforeend', '<svg class="lg-arrows" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 0l3.5 4.5h-7zM24 48l-3.5-4.5h7zM0 24l4.5-3.5v7zM48 24l-4.5 3.5v-7z"/></svg>');
   });
+  // the mode switch lives in the top bar; the name gets its row to itself
+  document.querySelector('.bezel-actions').prepend(document.querySelector('.mode-switch'));
   applyLang();
   setMode(mode);
   requestAnimationFrame(loop);
